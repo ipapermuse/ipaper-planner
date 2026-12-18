@@ -1,0 +1,9 @@
+*.bak-*
+public/fonts/*.ttf
+deploy.py
+build_worker.py
+build_pdf_worker.py
+upload_fonts.py
+worker.js
+*.pdf
+*.png
