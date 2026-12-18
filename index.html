@@ -1,0 +1,1075 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iPaper 線上手帳產生器 單頁 PDF 版 v0.2.17｜年版・月版・週版・日版 — iPaper Planner Single-Page PDF v0.2.17 | Yearly · Monthly · Weekly · Daily</title><script src="/pdf-lib.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#f4f1ea;color:#222}
+header{padding:22px 28px 8px}h1{margin:0;font-size:34px}header p{color:#555;font-size:18px}
+main{display:grid;grid-template-columns:1fr;gap:18px;padding:18px 28px 30px;max-width:1100px;margin:auto}
+.setupCards{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.setupCard{width:auto;margin:0;padding:12px 16px;background:#faf8f3;color:#222;border:2px solid #ccc;border-radius:12px;text-align:center;font-size:18px}
+.setupCard.active{border-color:#222;background:#f3e9d2;color:#222;box-shadow:2px 2px 0 #ddd}.setupCard.active small{color:#555}.setupCard.active .setupShape{border-color:#222}
+.cousinPreview svg{width:min(100%,720px);height:auto;display:block;margin:12px auto;background:#fff;border:1px solid #ccc}
+.setupCard small{display:block;color:#555;font-weight:400;margin-top:3px;font-size:14px}
+.setupShape{position:relative;display:block;margin:0 auto 8px;background:#fff;border:2px solid #222;box-shadow:2px 2px 0 #ddd}
+.orientationRow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}.bindingRow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}.bindingBtn{width:auto;margin:0;padding:12px 16px;background:#faf8f3;color:#222;border:2px solid #ccc;border-radius:12px;text-align:center;font-size:18px}.bindingBtn.active{border-color:#222;background:#f3e9d2;box-shadow:2px 2px 0 #ddd}.bindingBtn small{display:block;color:#555;font-weight:400;margin-top:3px;font-size:14px}.spineShape{position:relative;display:block;margin:0 auto 8px;width:52px;height:72px;background:#fff;border:2px solid #222}.spineShape i{position:absolute;background:repeating-linear-gradient(45deg,#999 0 2px,#ddd 2px 5px)}
+#setupInfo{margin-top:12px;padding:12px 16px;border-radius:11px;background:#eef6ee;border:2px solid #7a7;font-size:17px;font-weight:700;line-height:1.6}
+.yearCheckBox{margin:14px 0;padding:14px 16px;background:#faf8f3;border:2px solid #d8cdb4;border-radius:12px}
+.yearCheckScroll{overflow-x:auto;padding-bottom:6px}
+.yearCheckGrid{min-width:780px}
+.yearRow{display:grid;grid-template-columns:52px repeat(31,1fr);gap:2px;align-items:stretch;margin:2px 0}
+.yearMonth{display:flex;align-items:center;font-weight:700;font-size:13px}
+.yearDay{position:relative;height:27px;margin:0;padding:0;background:#fff;border:1px solid #ccc;border-radius:4px;font-size:11px;line-height:1;color:#222;cursor:pointer}
+.yearDay:hover{border-color:#222}
+.yearDay.sun{color:#a33}
+.yearDay.checked{background:#f3e9d2;border-color:#b7a67e}
+.yearDay.hasNote{font-weight:800;border-color:#8a6d2f}
+.yearDay.hasNote::after{content:"";position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#8a6d2f}
+.yearDay.selected{outline:2px solid #222;outline-offset:1px;z-index:1}
+.yearDayBlank{height:27px}
+.monthRow{display:grid;grid-template-columns:52px repeat(31,1fr);gap:2px;align-items:stretch;margin:2px 0}
+.weekRow{display:grid;grid-template-columns:52px repeat(7,1fr);gap:6px;align-items:stretch;margin:6px 0}
+.weekRow .yearDay{height:56px;font-size:15px}
+.weekRow .yearDay small{display:block;font-size:11px;color:#666;margin-top:3px}
+.weekRow .yearDay.sun small{color:#a33}
+.yearEditor{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.yearEditor input{flex:1 1 240px}
+.yearEditor button{width:auto;margin:0}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}header{padding:16px}}
+</style></head><body>
+<header><h1>iPaper 線上手帳產生器 <span style="font-size:16px;vertical-align:middle;background:#222;color:#fff;border-radius:999px;padding:3px 12px">單頁 PDF 版 v0.2.17 · Single-Page PDF v0.2.17</span></h1><p>線上產生手帳內頁，輸出標準單頁順序 PDF（第 1 頁、第 2 頁依序排列）：年版、月版、週版、日版，另有一日一頁可打字模板（跟上方紙張尺寸聯動）。所有產生都在你的瀏覽器完成，不上傳伺服器。</p><p lang="en">Create planner pages online and export a standard single-page PDF in reading order (page 1, page 2, and so on): Yearly, Monthly, Weekly, and Daily editions, plus an editable daily template that follows the page size selected above. Everything is generated in your browser and is not uploaded to a server.</p><details style="max-width:900px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:10px 16px;margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700">單頁 PDF 版 v0.2.17 發布說明（2026-12-19）· Single-Page PDF v0.2.17 Release Notes (2026-12-19)</summary>
+<ul style="line-height:1.7;margin:8px 0">
+<li>頁尾預設拿掉：不再預印「iPaper 手帳內頁」，頁尾欄位預設空白、想印再自己打；小月曆當日紅框與月分色標改為圓形，日期／月份數字正中圓心，預覽、PDF、SVG 一致。</li>
+<li>橫式待辦行高固定實體 7 mm：橫式一日一頁三列待辦每列高度都是 7 mm（線到線），不隨 A6／B6／A5／TN／自訂尺寸縮放變小；方格區自動下移避開，預覽、PDF、SVG 同一規格，所見即所得。直式維持原行高。</li>
+<li>直式／橫式切換：① 選擇紙張尺寸新增直式 Portrait／橫式 Landscape，A5／B6／A6／TN 與自訂都可橫式（如 A6 橫式 148 × 105 mm）；模板有直、橫兩種規格，橫式以 210 × 148 基準重排版面（不是把直式壓扁），預覽、PDF、SVG 與整本手帳全部聯動。</li>
+<li>天數預設改 7 天。</li>
+<li>月相修正：陰影改以半圓＋晨昏線橢圓繪製並裁在月亮圓內，不再有黑點跑出圓外；預覽、PDF、SVG 用同一幾何，所見即所得（盈月暗左、虧月暗右）。</li>
+<li>修正天數聯動模板 PDF：天數填 7 就產生 7 頁一日一頁模板，日期逐日遞增（週頁依週、月曆依月遞增），不再只輸出 1 頁。</li>
+<li>修正 PDF 字型 subset 嵌入：多輪廓字形不再缺字，Acrobat 可正常擷取嵌入字型；IBM Plex Mono 空格字形同步修復。</li>
+<li>紙張尺寸圖形卡：A5 148 × 210 mm、B6 128 × 182 mm、A6 105 × 148 mm、標準 TN 110 × 210 mm、自訂 50–300 mm，即時預覽比例。</li>
+<li>五種模式：年版（年曆 1 頁＋12 個月曆＋365／366 日頁）、月版（月曆 1 頁＋該月日頁）、週版（週曆 1 頁＋7 天日頁，週一開始）、日版（365／366 天一日一頁）、一日一頁可打字模板（跟尺寸聯動）。</li>
+<li>月版／週版檢查表：切到月版顯示該月一排、切到週版顯示該週 7 格（週一至週日），點日期可打勾檢查、填生日／備註；備註會印在月曆／週曆頁與該日日頁，跟年版共用同一份生日資料。</li>
+<li>檢查表與一日一頁模板雙向聯動：點年／月／週檢查表任一日期，下方模板（A6／B6／A5／TN／自訂）日期與生日／備註即時跟著換，預覽、模板 PDF、SVG 都顯示；反過來改模板日期，檢查表也會選到該日（週版自動跳到該日所屬週）。</li>
+<li>年版 365 天檢查表：一月一排、共 12 排小格（閏年 366 格），點日期可打勾檢查自己有沒有漏天，也可填生日／備註；備註會印在月曆／週曆頁與該日日頁，年曆總覽以小圓點標記。檢查勾選只在網頁上看，不進 PDF；備註存在瀏覽器本機，不上傳。</li>
+<li>內頁底格：5mm 方眼、橫線、點陣、空白；格線純黑 K30、文字 K100，不用 RGB 黑。</li>
+<li>字型中英各 3 套 OFL：思源黑體、思源宋體、芫荽楷體；Inter、EB Garamond、IBM Plex Mono。按需載入、快取、子集化嵌入。</li>
+<li>尺寸卡選中以米色顯示（同裝訂邊選中色）；一日一頁模板（預覽／PDF／SVG／套用到日版）跟上方尺寸聯動，改 A6／B6／A5／TN／自訂就換該規格，3.7 mm 方格保持實體尺寸。</li>
+<li>裝訂邊：左翻（預設）／右翻／上翻／無裝訂圖形卡，內側邊距依總頁數自動 5／7／10 mm（可手填 3–10 mm）、外側 10 mm，奇偶頁鏡像，尺寸卡與 A5 預覽即時顯示書背與版心。</li>
+<li>出血 Bleed：每邊預設 1.5 mm（寬高總共各加 3 mm），可在 ① 區設定 0–5 mm；PDF 頁面＝成品＋出血，TrimBox 為成品尺寸、BleedBox 為含出血尺寸，內容整體位移出血量，預覽以紅虛線標成品裁切框。</li>
+<li>預覽所見即所得修正：預覽與 PDF 同座標、同字級，備忘／待辦／標題自動換行不溢出版心；出血與裝訂邊標籤移到成品框外上方，紅虛線只標成品裁切框，不再壓住頁首文字。</li>
+<li>輸出標準單頁順序 PDF；A5 模板另可匯出分層 SVG（Grid／Text）供 Illustrator 編輯，文字保留活字。</li>
+<li>自訂寬高修正：打字中不再被預覽重繪覆寫，可刪掉重打、打小數（如 121.3 × 182 mm）；點自訂卡自動全選寬度，直接打新數字即可。</li>
+<li>等比不拉伸修正：自訂極端比例（如 50 × 50 mm）時，預覽／SVG／PDF 的文字、月相圓與勾選框一律等比縮放、不橫向或縱向拉伸變形；版面位置仍填滿所選尺寸，3.7 mm 方格保持實體正方形。</li>
+<li>尺寸原則：成品 40 × 40 mm、出血各 1.5 mm 時，PDF 頁面 43 × 43 mm、TrimBox 40 × 40 mm；列印選 100% 實際尺寸，不要 Fit to page。</li>
+</ul><hr><p lang="en" style="font-weight:700;margin:8px 0 0">English</p>
+<ul lang="en" style="line-height:1.7;margin:8px 0">
+<li>Footer removed by default: the page no longer pre-prints the old footer text; the footer field starts blank and prints only what you type. The mini-calendar today marker and the month tab are now circles with the day / month number centred, matching across preview, PDF, and SVG.</li>
+<li>Landscape todo rows are a fixed physical 7 mm tall: each of the three todo rows on a landscape daily page measures 7 mm line-to-line at any size (A6 / B6 / A5 / TN / custom) instead of shrinking with the page scale; the grid area moves down to clear them, and preview, PDF, and SVG share the same geometry. Portrait keeps its original row height.</li>
+<li>Portrait / Landscape switch: step 1 now offers Portrait and Landscape for A5 / B6 / A6 / TN and custom sizes (for example A6 landscape 148 × 105 mm). The template has true portrait and landscape layouts (landscape is reflowed on a 210 × 148 base, not squashed), linked across preview, PDF, SVG, and the full planner. Days now defaults to 7.</li>
+<li>Moon phase fix: the shadow is now drawn as a semicircle plus terminator ellipse clipped inside the moon disc, so no black blob spills outside the circle; preview, PDF, and SVG share the same geometry (waxing dark on the left, waning dark on the right).</li>
+<li>Graphic size cards: A5 148 × 210 mm, B6 128 × 182 mm, A6 105 × 148 mm, standard TN 110 × 210 mm, or custom 50–300 mm with live proportion preview.</li>
+<li>Five modes: Yearly (1 year page + 12 monthly pages + 365/366 daily pages), Monthly (1 monthly page + that month's daily pages), Weekly (1 weekly page + 7 daily pages, starting Monday), Daily (365/366 days, one page per day), and an editable daily template linked to the selected size.</li>
+<li>Monthly / Weekly check grid: Monthly shows one row for that month and Weekly shows 7 cells (Monday to Sunday). Click a date to tick it off or add a birthday / note; notes print on the monthly / weekly page and that day's page, sharing the same birthday data as Yearly.</li>
+<li>Two-way link between the check grid and the daily template: clicking any date in the Yearly / Monthly / Weekly grid updates the template date and birthday / note below (A6 / B6 / A5 / TN / custom) in the preview, template PDF, and SVG; changing the template date selects that day in the grid (Weekly jumps to that date's week).</li>
+<li>Yearly 365-day check grid: one row per month, 12 rows of small cells (366 in a leap year). Click a date to tick it off while checking for missing days, or add a birthday / note; notes print in that month's calendar cell and on that day's page, with a dot on the year overview. Ticks are web-only and do not print; notes stay in your browser and are not uploaded.</li>
+<li>Page ruling: 5 mm grid, ruled lines, dot grid, or blank. Grid lines are pure K30 black and text is K100; no RGB black.</li>
+<li>Fixed days linking for the template PDF: setting Days to 7 now generates 7 daily template pages with consecutive dates (weekly pages advance by week, monthly by month) instead of a single page.</li>
+<li>Fixed PDF font subset embedding: multi-contour glyphs no longer go missing and Acrobat can extract the embedded fonts; IBM Plex Mono space glyph repaired too.</li>
+<li>Three Traditional Chinese and three Latin OFL fonts, loaded on demand, cached, and embedded as subsets.</li>
+<li>Selected size card is highlighted in beige, matching the binding gutter selection; the daily template (preview / PDF / SVG / apply to Daily) follows the size above (A6 / B6 / A5 / TN / custom), with a true physical 3.7 mm grid.</li>
+<li>Binding gutter: left (default), right, top, or none, shown as graphic cards. Inner margin is automatic by page count (5/7/10 mm, or manual 3–10 mm), outer margin 10 mm, mirrored on odd/even pages, with the spine and text area shown live on the size cards and A5 preview.</li>
+<li>Bleed: 1.5 mm on each side by default (3 mm total added to width and height), adjustable 0–5 mm in step 1. The PDF page is trim plus bleed, TrimBox is the trim size, BleedBox includes bleed, content is offset by the bleed, and the preview marks the trim box with a red dashed line.</li>
+<li>WYSIWYG preview fix: the preview now uses the same coordinates and type sizes as the PDF, memo / todos / title wrap inside the text area, and bleed / gutter labels sit above the trim box instead of covering the page header; the red dashed line marks only the trim box.</li>
+<li>Exports a standard single-page PDF in reading order. The A5 template can also export a layered SVG (Grid / Text) with live text for Illustrator.</li>
+<li>Custom size input fix: typing is no longer overwritten by the live preview, so you can clear the field and type decimals such as 121.3 × 182 mm; clicking the Custom card selects the width so you can type a new value right away.</li>
+<li>Uniform-scale fix: at extreme custom ratios (such as 50 × 50 mm), text, the moon circle, and checkboxes in the preview, SVG, and PDF now scale uniformly with no horizontal or vertical stretching; layout positions still fill the selected size and the 3.7 mm grid stays physically square.</li>
+<li>Size rule: with a 40 × 40 mm trim and 1.5 mm bleed on each side, the PDF page is 43 × 43 mm and TrimBox is 40 × 40 mm. Print at 100% actual size; do not use Fit to page.</li>
+</ul></details></header>
+<main>
+<section class="card" id="setupPicker" style="grid-column:1/-1"><h2 style="margin:0">① 選擇紙張尺寸</h2>
+<p class="small" style="margin:6px 0 0">點圖形卡選單頁尺寸，或填自訂寬高（50–300 mm），圖形比例即時更新。輸出 PDF 每一頁就是這個尺寸，依序排列。</p>
+<div class="setupCards" id="sizeCards" role="group" aria-label="單頁成品尺寸"></div>
+<h3 style="margin:18px 0 0">方向 Orientation</h3>
+<p class="small" style="margin:6px 0 0">有直就有橫：選橫式，尺寸卡、模板預覽、PDF、SVG 全部換橫式規格（如 A6 直式 105 × 148、橫式 148 × 105）。English: Portrait or Landscape; size cards, template preview, PDF, and SVG all follow.</p>
+<div class="orientationRow" role="group" aria-label="紙張方向">
+<button type="button" class="bindingBtn active" data-orientation="portrait"><span class="spineShape" style="width:52px;height:72px"></span>直式 Portrait<small>寬小於高・預設</small></button>
+<button type="button" class="bindingBtn" data-orientation="landscape"><span class="spineShape" style="width:72px;height:52px"></span>橫式 Landscape<small>寬大於高・寬高互換</small></button>
+</div>
+<div class="grid" style="max-width:640px"><div><label>自訂寬度 mm（50–300）</label><input id="setupW" type="number" step="0.1" min="50" max="300" value="105"></div>
+<div><label>自訂高度 mm（50–300）</label><input id="setupH" type="number" step="0.1" min="50" max="300" value="148"></div></div>
+<h3 style="margin:18px 0 0">裝訂邊 Binding gutter</h3>
+<p class="small" style="margin:6px 0 0">選翻頁方向，書背那一邊自動留裝訂邊，奇偶頁鏡像：左翻奇數頁書背在左、偶數頁書背在右。裝訂邊留空＝依總頁數自動（≤64 頁 5mm、65–200 頁 7mm、&gt;200 頁 10mm），外側邊距 10mm；自己填 3–10mm 則照填的。出血每邊預設 1.5mm（寬高總共各加 3mm），PDF 頁面＝成品＋出血、TrimBox＝成品。English: pick the binding side; the gutter mirrors on odd/even pages. Leave blank for auto by page count (5/7/10 mm), or enter 3–10 mm.</p>
+<div class="bindingRow" role="group" aria-label="裝訂方向">
+<button type="button" class="bindingBtn active" data-binding="left"><span class="spineShape"><i style="left:0;top:0;bottom:0;width:11px"></i></span>左翻<small>書背在左・預設</small></button>
+<button type="button" class="bindingBtn" data-binding="right"><span class="spineShape"><i style="right:0;top:0;bottom:0;width:11px"></i></span>右翻<small>書背在右・日系</small></button>
+<button type="button" class="bindingBtn" data-binding="top"><span class="spineShape"><i style="left:0;right:0;top:0;height:11px"></i></span>上翻<small>書背在上・桌曆</small></button>
+<button type="button" class="bindingBtn" data-binding="none"><span class="spineShape"></span>無裝訂<small>單頁散裝・左右各 10mm</small></button>
+<div><label>裝訂邊內側總邊距 mm（留空自動，3–10）</label><input id="bindingGutter" type="number" step="0.5" min="3" max="10" placeholder="自動"></div>
+<div><label>出血 Bleed 每邊 mm（預設 1.5，總共 3，0–5）</label><input id="bleedMm" type="number" step="0.5" min="0" max="5" value="1.5"></div>
+</div>
+<select id="bindingDir" aria-label="裝訂方向" style="display:none"><option value="left" selected>左翻</option><option value="right">右翻</option><option value="top">上翻</option><option value="none">無裝訂</option></select>
+<div id="setupInfo"></div>
+</section>
+<section class="card">
+<h2 style="margin:0">手帳版本：年版・月版・週版・日版</h2>
+<p class="small">先選版本，再選年份／起始日。輸出是標準單頁順序 PDF：第 1 頁、第 2 頁依序排列。</p>
+<div class="editionRow" role="group" aria-label="手帳版本">
+<button type="button" class="editionBtn" data-edition="year">年版<small>整年一本<br>年曆＋12 個月曆＋365 日頁</small></button>
+<button type="button" class="editionBtn" data-edition="month">月版<small>一個月一本<br>月曆＋該月日頁</small></button>
+<button type="button" class="editionBtn" data-edition="week">週版<small>一週一本<br>週曆＋7 天日頁</small></button>
+<button type="button" class="editionBtn active" data-edition="day">日版<small>365 天<br>一日一頁照日期</small></button>
+</div>
+<select id="plannerEdition" aria-label="手帳版本" style="display:none"><option value="year">年版</option><option value="month">月版</option><option value="week">週版</option><option value="day" selected>日版</option></select>
+<div id="editionInfo">日版：預設 7 天一日一頁照日期排（天數可改，整年填 365、閏年 366）。</div>
+<div class="yearCheckBox" id="yearCheckBox" style="display:none">
+<h3 style="margin:0" id="checkTitle">365 天檢查表（一月一排，共 12 排）</h3>
+<p class="small" style="margin:6px 0 10px">點小格選日期：可以打勾檢查自己有沒有漏天，也可以在下面填生日／備註（例如「媽媽生日」）。備註會印在月曆／週曆頁與該日日頁；打勾只在網頁上檢查用，不進 PDF。資料存在你的瀏覽器本機，不上傳。English: click a day to tick it off or add a birthday / note; notes print on the monthly / weekly and daily pages.</p>
+<div class="yearCheckScroll"><div class="yearCheckGrid" id="yearCheckGrid" aria-label="365 天檢查表"></div></div>
+<div id="yearCheckInfo" class="small" style="margin-top:8px;font-weight:700"></div>
+<div class="yearEditor">
+<strong id="yearSelectedLabel">尚未選日期</strong>
+<input id="yearNoteInput" type="text" maxlength="30" placeholder="生日／備註，例如：媽媽生日">
+<button type="button" id="yearNoteSave">儲存備註</button>
+<button type="button" class="secondary" id="yearCheckToggle">打勾檢查</button>
+<button type="button" class="secondary" id="yearNoteClear">清除這天</button>
+</div>
+<div id="yearNotesList" class="small" style="margin-top:10px;line-height:1.7"></div>
+<input id="yearNotesData" type="hidden" value="{}">
+</div>
+<div class="grid"><div><label>年份</label><input id="plannerYear" type="number" min="1900" max="2200" value="2027"></div>
+<div><label>起始日</label><input id="plannerStart" type="date" value="2027-01-01"></div></div>
+<div class="grid"><div><label>天數</label><input id="plannerDays" type="number" min="1" max="732" value="7"></div>
+<div><label>頁面尺寸</label><select id="plannerSize"><option value="105x148" selected>A6 105 × 148 mm</option><option value="128x182">B6 128 × 182 mm</option><option value="148x210">A5 148 × 210 mm</option><option value="110x210">標準 TN 110 × 210 mm</option><option value="210x148">A5 橫式 210 × 148 mm</option><option value="182x128">B6 橫式 182 × 128 mm</option><option value="148x105">A6 橫式 148 × 105 mm</option><option value="210x110">標準 TN 橫式 210 × 110 mm</option><option value="custom">自訂</option></select></div></div>
+<div class="grid"><div><label>內頁寬 mm（50–300）</label><input id="plannerW" type="number" step="0.1" min="50" max="300" value="105"></div>
+<div><label>內頁高 mm（50–300）</label><input id="plannerH" type="number" step="0.1" min="50" max="300" value="148"></div></div>
+<div class="grid"><div><label>內頁樣式</label><select id="plannerStyle"><option value="lines" selected>橫線</option><option value="grid">方格</option><option value="dots">點陣</option><option value="blank">空白</option><option value="cousin" id="cousinStyleOption">一日一頁（3.7mm 方格＋24h 時間軸＋待辦＋小月曆）</option></select></div>
+</div>
+<div class="grid"><div><label>繁體中文字型（OFL，按需載入＋子集化）</label><select id="fontTC"><option value="noto-sans-tc" selected>思源黑體 Noto Sans TC</option><option value="noto-serif-tc">思源宋體 Noto Serif TC</option><option value="iansui">芫荽楷體 Iansui</option></select></div>
+<div><label>英數／日期字型（OFL，按需載入＋子集化）</label><select id="fontLatin"><option value="inter" selected>Inter</option><option value="eb-garamond">EB Garamond</option><option value="ibm-plex-mono">IBM Plex Mono</option></select></div></div>
+<p class="small" id="fontStatus">字型同源 /fonts/ 靜態 TTF，只在產生 PDF 時按需載入並在 Web Worker 快取，嵌入時強制子集化（subset），不會上傳你的文字或檔案。模板輸入中文時自動使用上方繁體中文字型，不會缺字變圖片。</p>
+<button id="plannerDownload">下載手帳 PDF（單頁順序）</button>
+<button class="secondary" id="plannerSvg">下載手帳 SVG（Illustrator 編輯：Grid／Text 圖層）</button>
+<p class="small">PDF 是標準單頁順序；要改字型／版面時下載 SVG，用 Illustrator 開啟，格線在 Grid、文字是可編輯活字在 Text 圖層。SVG 尺寸與單頁相同。English: the PDF is in single-page reading order; download SVG for Illustrator editing with Grid / Text layers and live text, at the same page size.</p>
+
+<section class="cousinBox" id="cousinBox">
+<h2 style="margin:0" id="cousinHeading">一日一頁手帳模板（可打字編輯）</h2>
+<p class="small" id="cousinDesc">跟上方①紙張尺寸與檢查表聯動：上方改什麼尺寸，這裡預覽、PDF、SVG 就換什麼規格；點年／月／週檢查表日期，這裡日期與生日／備註跟著換，改這裡日期檢查表也跟著選。參照 Hobonichi Cousin 的必要元素自己重畫：一日一頁、3.7 mm 實體方格、24 小時時間軸（每小時一點、半小時一線）、左側時間／右側自由書寫的淡色分隔線、頁首待辦勾選、右下小月曆、月分色標、週數與年中第幾天、月相近似標記；另有直式週頁（5:00–隔日 4:00）與月曆頁。頁尾文字請打自己的話，不複製 Hobonichi 的每日引言、節氣或版權內容。打字內容即時顯示在下方預覽，中文可直接打，產生 PDF 時會帶入。</p>
+<div class="grid"><div><label>模板類型</label><select id="cousinType"><option value="daily" selected>一日一頁 Daily</option><option value="weekly">直式週頁 Weekly（週一開始）</option><option value="monthly">月曆 Monthly</option></select></div>
+<div><label>日期（跟檢查表聯動；週頁自動找週一、月曆用該月）</label><input id="cousinDate" type="date" value="2027-01-01"></div></div>
+<p class="small" id="cousinLinkInfo" style="margin:6px 0 0">檢查表聯動：尚未選日期。</p>
+<label>標題（打字）</label><input id="cousinTitle" type="text" value="今日重點" maxlength="40">
+<label>待辦清單（打字，一行一項，最多 3 項）</label><textarea id="cousinTodos" rows="3" maxlength="160">試寫新筆
+整理書架
+回覆客人訊息</textarea>
+<label>自由書寫／備忘（打字，像 Word 一樣直接寫）</label><textarea id="cousinMemo" rows="4" maxlength="600">在這裡打今天想記的事。
+方格是 3.7 mm，左邊時間軸可以排一天的行程。</textarea>
+<label>頁尾文字（打自己的話）</label><input id="cousinFooter" type="text" value="" placeholder="可留空（預設不印）" maxlength="60">
+<label>必要元素開關</label>
+<div class="elementGrid">
+<label class="check"><input id="cousinGrid" type="checkbox" checked> 3.7 mm 方格</label>
+<label class="check"><input id="cousinTimeline" type="checkbox" checked> 時間軸</label>
+<label class="check"><input id="cousinTodoOn" type="checkbox" checked> 待辦勾選</label>
+<label class="check"><input id="cousinMiniCal" type="checkbox" checked> 小月曆</label>
+<label class="check"><input id="cousinMoon" type="checkbox" checked> 月相近似</label>
+<label class="check"><input id="cousinTab" type="checkbox" checked> 月分色標</label>
+</div>
+<div class="cousinPreview" id="cousinPreview" aria-label="手帳模板即時預覽"></div>
+<button id="cousinDownload">下載模板 PDF</button>
+<button class="secondary" id="cousinSvg">下載模板 SVG（Illustrator Grid／Text 圖層）</button>
+<button class="secondary" id="cousinApply">套用到目前版本（一日一頁）</button>
+<p class="small">套用到目前版本時保留年／月／週／日版與檢查表選取日期，標題、待辦與頁尾會印在每一天（當作固定模板），備忘只印在單頁模板 PDF；日期、星期、週數、小月曆、月分色標與該日生日／備註會照每一天自動換，尺寸跟上方聯動。</p>
+</section>
+<div id="info">尚未產生手帳。先選年版／月版／週版／日版，或設定一日一頁模板。</div>
+
+<div id="pdfProgressWrap" style="display:none;margin:10px 0"><progress id="pdfProgress" max="100" value="0" style="width:100%;height:22px"></progress><div class="small" id="pdfProgressText">準備中…</div></div>
+<div id="result">尚未下載。選好尺寸與版本後，按「下載手帳 PDF（單頁順序）」。</div>
+</section>
+</main>
+<script>
+const {PDFDocument,cmyk,StandardFonts,PDFName}=PDFLib;
+const $=id=>document.getElementById(id);
+const mm2pt=mm=>mm*72/25.4, pt2mm=pt=>pt*25.4/72, f=n=>Math.round(n*10)/10;
+// ===== 純黑輸出：文字 K100、底格 K30，禁用 RGB 黑 =====
+const K100=()=>cmyk(0,0,0,1),Kshade=v=>cmyk(0,0,0,v);
+const isMonoK=()=>true; // 規格強制純黑
+// ===== 字型系統：中英各 3 套 OFL，靜態字型、按需載入、ArrayBuffer 快取、subset:true =====
+// 6 套靜態 .ttf 放 public/fonts/，同源 /fonts/<檔名>.ttf 按需 fetch、Map 快取 ArrayBuffer、subset:true。
+// 英數另含 Bold 靜態檔保留原有粗體日期。PDF 產生在 Web Worker（pdf.worker.js），字型快取在 Worker 記憶體。
+const FONT_CATALOG={
+ 'noto-sans-tc':{file:'NotoSansTC-Regular.ttf',family:'Noto Sans TC',url:'/fonts/NotoSansTC-Regular.ttf?v=1'},
+ 'noto-serif-tc':{file:'NotoSerifTC-Regular.ttf',family:'Noto Serif TC',url:'/fonts/NotoSerifTC-Regular.ttf?v=1'},
+ 'iansui':{file:'Iansui-Regular.ttf',family:'Iansui',url:'/fonts/Iansui-Regular.ttf?v=1'},
+ 'inter':{file:'Inter-Regular.ttf',family:'Inter',url:'/fonts/Inter-Regular.ttf?v=1',boldFile:'Inter-Bold.ttf',boldUrl:'/fonts/Inter-Bold.ttf?v=1'},
+ 'eb-garamond':{file:'EBGaramond-Regular.ttf',family:'EB Garamond',url:'/fonts/EBGaramond-Regular.ttf',boldFile:'EBGaramond-Bold.ttf',boldUrl:'/fonts/EBGaramond-Bold.ttf?v=1'},
+ 'ibm-plex-mono':{file:'IBMPlexMono-Regular.ttf',family:'IBM Plex Mono',url:'/fonts/IBMPlexMono-Regular.ttf',boldFile:'IBMPlexMono-Bold.ttf',boldUrl:'/fonts/IBMPlexMono-Bold.ttf?v=1'}};
+const fontBytesCache=new Map();let fontkitPromise=null;
+function fontStatus(t){const el=document.getElementById('fontStatus');if(el)el.textContent=t}
+async function loadFontBytes(id,bold=false){const key=id+(bold?'-bold':'');
+ if(fontBytesCache.has(key))return fontBytesCache.get(key);
+ const spec=FONT_CATALOG[id],url=bold&&spec.boldUrl?spec.boldUrl:spec.url;
+ fontStatus('按需載入字型 '+spec.family+(bold?' Bold':'')+'（'+spec.file+'）…');
+ const r=await fetch(url);if(!r.ok)throw new Error('字型載入失敗 '+spec.family+' HTTP '+r.status);
+ const bytes=new Uint8Array(await r.arrayBuffer());fontBytesCache.set(key,bytes);
+ fontStatus('字型已載入並快取：'+spec.family+'，嵌入 PDF 時強制子集化。');return bytes}
+function makePlannerSubset(bytes){
+ const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const tables={};const nt=dv.getUint16(4);
+ for(let i=0;i<nt;i++){const o=12+i*16;const tag=String.fromCharCode(bytes[o],bytes[o+1],bytes[o+2],bytes[o+3]);tables[tag]={offset:dv.getUint32(o+8),length:dv.getUint32(o+12)}}
+ const numGlyphs=dv.getUint16(tables.maxp.offset+4);const locaFmt=dv.getInt16(tables.head.offset+50);
+ const glyphOffset=id=>locaFmt===0?dv.getUint16(tables.loca.offset+id*2)*2:dv.getUint32(tables.loca.offset+id*4);
+ const idMap=new Map([[0,0]]);const order=[0];
+ function include(id){if(idMap.has(id))return idMap.get(id);const nid=order.length;idMap.set(id,nid);order.push(id);return nid}
+ function components(id){const s=glyphOffset(id),e=glyphOffset(id+1),out=[];if(e<=s)return out;if(dv.getInt16(tables.glyf.offset+s)>=0)return out;let p=tables.glyf.offset+s+10,flags;do{flags=dv.getUint16(p);out.push({pos:p+2,id:dv.getUint16(p+2)});p+=4;p+=(flags&1)?4:2;if(flags&8)p+=2;else if(flags&0x40)p+=4;else if(flags&0x80)p+=8}while(flags&0x20);return out}
+ function encode(){
+  // add composite components recursively
+  for(let i=0;i<order.length;i++)for(const c of components(order[i]))include(c.id);
+  const count=order.length;
+  const glyfParts=[],loca=new Uint32Array(count+1);let pos=0;
+  order.forEach((id,idx)=>{loca[idx]=pos;const s=glyphOffset(id),e=glyphOffset(id+1);if(e>s){const raw=bytes.slice(tables.glyf.offset+s,tables.glyf.offset+e);const comps=components(id);if(comps.length){const rdv=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);for(const c of comps)rdv.setUint16(c.pos-(tables.glyf.offset+s),idMap.get(c.id))}glyfParts.push(raw);pos+=raw.length;const pad=(4-pos%4)%4;if(pad){glyfParts.push(new Uint8Array(pad));pos+=pad}}});
+  loca[count]=pos;const glyf=new Uint8Array(pos);let gp=0;for(const p of glyfParts){glyf.set(p,gp);gp+=p.length}
+  const locaBytes=new Uint8Array((count+1)*4),ldv=new DataView(locaBytes.buffer);loca.forEach((v,i)=>ldv.setUint32(i*4,v));
+  const copy=tag=>tables[tag]?bytes.slice(tables[tag].offset,tables[tag].offset+tables[tag].length):null;
+  const head=copy('head'),hdv=new DataView(head.buffer,head.byteOffset);hdv.setInt16(50,1);hdv.setUint32(8,0);
+  const hhea=copy('hhea'),origHMetrics=dv.getUint16(tables.hhea.offset+34);new DataView(hhea.buffer,hhea.byteOffset).setUint16(34,count);
+  const maxp=copy('maxp');new DataView(maxp.buffer,maxp.byteOffset).setUint16(4,count);
+  const hmtx=new Uint8Array(count*4),mdv=new DataView(hmtx.buffer);
+  order.forEach((id,idx)=>{let adv,lsb;if(id<origHMetrics){adv=dv.getUint16(tables.hmtx.offset+id*4);lsb=dv.getInt16(tables.hmtx.offset+id*4+2)}else{adv=dv.getUint16(tables.hmtx.offset+(origHMetrics-1)*4);lsb=dv.getInt16(tables.hmtx.offset+origHMetrics*4+(id-origHMetrics)*2)}mdv.setUint16(idx*4,adv);mdv.setInt16(idx*4+2,lsb)});
+  const post=new Uint8Array(32);new DataView(post.buffer).setUint32(0,0x00030000);
+  // cmap format12 from original reverse map
+  const rev=new Map();
+  if(tables.cmap){const co=tables.cmap.offset,n=dv.getUint16(co+2);let best=null,bestScore=-1;
+   for(let i=0;i<n;i++){const plat=dv.getUint16(co+4+i*8),enc=dv.getUint16(co+6+i*8),off=dv.getUint32(co+8+i*8),fmt=dv.getUint16(co+off);const score=(plat===3&&enc===10)?4:(plat===0)?3:(plat===3&&enc===1)?2:1;if((fmt===4||fmt===12)&&score>bestScore){best={off:co+off,fmt};bestScore=score}}
+   if(best&&best.fmt===12){const groups=dv.getUint32(best.off+12);for(let i=0;i<groups;i++){const s=dv.getUint32(best.off+16+i*12),e=dv.getUint32(best.off+20+i*12),g=dv.getUint32(best.off+24+i*12);for(let cp=s;cp<=e;cp++){const gid=g+(cp-s);if(idMap.has(gid)&&!rev.has(cp))rev.set(cp,idMap.get(gid))}}}
+   else if(best&&best.fmt===4){const segCount=dv.getUint16(best.off+6)/2,endOff=best.off+14,startOff=endOff+2*segCount+2,deltaOff=startOff+2*segCount,rangeOff=deltaOff+2*segCount;
+    for(let i=0;i<segCount;i++){const end=dv.getUint16(endOff+i*2),start=dv.getUint16(startOff+i*2),delta=dv.getInt16(deltaOff+i*2),ro=dv.getUint16(rangeOff+i*2);if(start===0xffff)continue;for(let cp=start;cp<=end;cp++){let gid;if(ro===0)gid=(cp+delta)&0xffff;else{const gi=dv.getUint16(rangeOff+i*2+ro+(cp-start)*2);gid=gi?(gi+delta)&0xffff:0}if(idMap.has(gid)&&!rev.has(cp))rev.set(cp,idMap.get(gid))}}}}
+  const cps=[...rev.keys()].sort((a,b)=>a-b);const cmap=new Uint8Array(4+8+16+cps.length*12),cdv=new DataView(cmap.buffer);
+  cdv.setUint16(0,0);cdv.setUint16(2,1);cdv.setUint16(4,3);cdv.setUint16(6,10);cdv.setUint32(8,12);
+  cdv.setUint16(12,12);cdv.setUint16(14,0);cdv.setUint32(16,16+cps.length*12);cdv.setUint32(20,0);cdv.setUint32(24,cps.length);
+  cps.forEach((cp,i)=>{cdv.setUint32(28+i*12,cp);cdv.setUint32(32+i*12,cp);cdv.setUint32(36+i*12,rev.get(cp))});
+  const outTables={head,hhea,maxp,hmtx,glyf,loca:locaBytes,post,cmap};
+  for(const tag of ['OS/2','name','prep','fpgm','cvt ','gasp']){const b=copy(tag);if(b)outTables[tag]=b}
+  const tags=Object.keys(outTables).sort();let offset=12+tags.length*16;const records=tags.map(tag=>{const b=outTables[tag],r={tag,offset,length:b.length,bytes:b};offset+=Math.ceil(b.length/4)*4;return r});
+  const out=new Uint8Array(offset),odv=new DataView(out.buffer);odv.setUint32(0,0x00010000);odv.setUint16(4,tags.length);const pow=Math.floor(Math.log2(tags.length));odv.setUint16(6,16*(1<<pow));odv.setUint16(8,pow);odv.setUint16(10,tags.length*16-16*(1<<pow));
+  const checksum=b=>{let s=0;for(let i=0;i<b.length;i+=4){let v=0;for(let j=0;j<4;j++)v=(v<<8)|(b[i+j]||0);s=(s+v)>>>0}return s>>>0};
+  records.forEach((r,i)=>{const o=12+i*16;for(let j=0;j<4;j++)out[o+j]=r.tag.charCodeAt(j);odv.setUint32(o+4,checksum(r.bytes));odv.setUint32(o+8,r.offset);odv.setUint32(o+12,r.length);out.set(r.bytes,r.offset)});
+  const headRec=records.find(r=>r.tag==='head');odv.setUint32(headRec.offset+8,(0xB1B0AFBA-checksum(out))>>>0);
+  return out;
+ }
+ return{includeGlyph(g){return include(typeof g==='number'?g:g.id)},encode,encodeStream(){const bytes=encode();return{on(ev,cb){if(ev==='data')cb(bytes);else if(ev==='end')cb();return this}}}};
+}
+
+function repairPlannerFontBytes(bytes){
+ const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);const nt=dv.getUint16(4);const tables=[];
+ for(let i=0;i<nt;i++){const o=12+i*16;const tag=String.fromCharCode(bytes[o],bytes[o+1],bytes[o+2],bytes[o+3]);let b=bytes.slice(dv.getUint32(o+8),dv.getUint32(o+8)+dv.getUint32(o+12));if(tag==='glyf'){const nb=new Uint8Array(b.length+16);nb.set(b);b=nb}if(tag==='head'){b=b.slice();new DataView(b.buffer,b.byteOffset).setUint32(8,0)}tables.push({tag,bytes:b})}
+ tables.sort((a,b)=>a.tag<b.tag?-1:1);let offset=12+tables.length*16;const records=tables.map(t=>{const r={...t,offset,length:t.bytes.length};offset+=Math.ceil(t.bytes.length/4)*4;return r});
+ const out=new Uint8Array(offset),odv=new DataView(out.buffer);odv.setUint32(0,dv.getUint32(0));odv.setUint16(4,tables.length);const pow=Math.floor(Math.log2(tables.length));odv.setUint16(6,16*(1<<pow));odv.setUint16(8,pow);odv.setUint16(10,tables.length*16-16*(1<<pow));
+ const checksum=b=>{let s=0;for(let i=0;i<b.length;i+=4){let v=0;for(let j=0;j<4;j++)v=(v<<8)|(b[i+j]||0);s=(s+v)>>>0}return s>>>0};
+ records.forEach((r,i)=>{const o=12+i*16;for(let j=0;j<4;j++)out[o+j]=r.tag.charCodeAt(j);odv.setUint32(o+4,checksum(r.bytes));odv.setUint32(o+8,r.offset);odv.setUint32(o+12,r.length);out.set(r.bytes,r.offset)});
+ const head=records.find(r=>r.tag==='head');if(head)odv.setUint32(head.offset+8,(0xB1B0AFBA-checksum(out))>>>0);
+ return out;
+}
+
+
+// @pdf-lib/fontkit 1.1.1 的 TTF subset 會截斷多輪廓 glyph（Acrobat 無法擷取嵌入字型、缺字），
+// 改用上方自寫 subsetter：依 pdf-lib 回傳的 subset glyph id 順序重建 glyf/loca/hmtx/cmap，
+// composite component 同步 remap；repairPlannerFontBytes 補 glyf 尾端空 glyph header，
+// 修 IBM Plex Mono 空格 glyph 在字型尾端觸發 fontkit 讀取越界。
+function wrapPlannerFontkit(fk){return{create(bytes){const repaired=repairPlannerFontBytes(new Uint8Array(bytes));const font=fk.create(repaired);font.createSubset=()=>makePlannerSubset(repaired);return font}}}
+function ensureFontkit(){if(window.fontkit)return Promise.resolve(window.fontkit);
+ if(!fontkitPromise)fontkitPromise=new Promise((res,rej)=>{const sc=document.createElement('script');
+  sc.src='/fontkit.umd.min.js?v=1';
+  sc.onload=()=>res(window.fontkit);sc.onerror=()=>rej(new Error('@pdf-lib/fontkit 載入失敗'));
+  document.head.appendChild(sc)});return fontkitPromise}
+const hasCJK=t=>/[\u2e80-\u9fff\uf900-\ufaff]/.test(String(t||''));
+async function embedPlannerFonts(doc,needTC=false){
+ const latinId=document.getElementById('fontLatin')?.value||'inter';
+ const tcId=document.getElementById('fontTC')?.value||'noto-sans-tc';
+ try{doc.registerFontkit(wrapPlannerFontkit(await ensureFontkit()));
+  const font=await doc.embedFont(await loadFontBytes(latinId),{subset:true});
+  const bold=await doc.embedFont(await loadFontBytes(latinId,true),{subset:true});
+  let tc=font;if(needTC)tc=await doc.embedFont(await loadFontBytes(tcId),{subset:true});
+  return{font,bold,tc,tcBold:tc,latinId,tcId}}
+ catch(e){throw new Error('字型載入失敗（'+tcId+'／'+latinId+'）：'+e.message)}}
+function bleedState(){const v=parseFloat(document.getElementById('bleedMm')?.value);
+ return isFinite(v)?Math.min(5,Math.max(0,Math.round(v*10)/10)):1.5} // 出血每邊 mm，預設 1.5（總共 3）
+function setFullBoxes(page,b=bleedState()){const w=page.getWidth(),h=page.getHeight(),bp=mm2pt(b);
+ page.setMediaBox(0,0,w,h);page.setCropBox(0,0,w,h);
+ if(page.setBleedBox)page.setBleedBox(0,0,w,h);
+ page.setTrimBox(bp,bp,Math.max(1,w-2*bp),Math.max(1,h-2*bp))}
+// ---- Step 1: page size cards ----
+const SIZE_PRESETS=[{id:'A5',label:'A5',widthMm:148,heightMm:210},{id:'B6',label:'B6',widthMm:128,heightMm:182},
+{id:'A6',label:'A6',widthMm:105,heightMm:148},{id:'TN',label:'標準 TN',widthMm:110,heightMm:210}];
+const clampTrim=v=>Math.min(300,Math.max(50,Math.round((+v||0)*10)/10||50));
+let selectedSizeId='A6';let selectedOrientation='portrait';
+const orientationOf=(W,H)=>W>H?'landscape':W<H?'portrait':'square';
+const presetDims=(p,ori)=>ori==='landscape'?{widthMm:p.heightMm,heightMm:p.widthMm}:{widthMm:p.widthMm,heightMm:p.heightMm};
+function setupState(){const W=clampTrim($('plannerW').value),H=clampTrim($('plannerH').value);
+ const preset=SIZE_PRESETS.find(p=>(p.widthMm===W&&p.heightMm===H)||(p.heightMm===W&&p.widthMm===H));
+ const sel=document.getElementById('plannerSize')?.value;
+ const presetId=(selectedSizeId==='custom'||sel==='custom')?'custom':(preset?preset.id:'custom');
+ return{presetId,trimWidthMm:W,trimHeightMm:H,orientation:orientationOf(W,H)}}
+function sizeLabel(st){const p=SIZE_PRESETS.find(x=>x.id===st.presetId);const base=p?p.label:'自訂';return base+(st.orientation==='landscape'?' 橫式':st.orientation==='portrait'?' 直式':'')}
+function updateTemplateSizeUI(){const st=setupState(),label=sizeLabel(st),dims=st.trimWidthMm+' × '+st.trimHeightMm+' mm';
+ const set=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t};
+ set('cousinHeading',label+' 一日一頁手帳模板（可打字編輯）');
+ set('cousinDownload','下載 '+label+' 模板 PDF（'+dims+'）');
+ set('cousinSvg','下載 '+label+' 模板 SVG（Illustrator Grid／Text 圖層）');
+ set('cousinApply','套用到目前版本（'+label+' 一日一頁）');
+ set('cousinStyleOption',label+' 一日一頁（3.7mm 方格＋24h 時間軸＋待辦＋小月曆）');
+ const pv=document.getElementById('cousinPreview');if(pv)pv.setAttribute('aria-label',label+' 手帳模板即時預覽')}
+const BINDING_LABEL={left:'左翻（書背左）',right:'右翻（書背右）',top:'上翻（書背上）',none:'無裝訂'};
+function bindingTotalPages(){const ed=document.getElementById('plannerEdition')?.value||'day';
+ const days=Math.min(732,Math.max(1,+document.getElementById('plannerDays')?.value||365));
+ return ed==='year'?days+13:ed==='month'?days+1:days}
+function bindingState(totalPages){const dir=document.getElementById('bindingDir')?.value||'left';
+ const total=totalPages||bindingTotalPages(),auto=total<=64?5:total<=200?7:10;
+ const manual=parseFloat(document.getElementById('bindingGutter')?.value);
+ const inner=dir==='none'?10:Math.min(10,Math.max(3,isFinite(manual)?manual:auto));
+ return{dir,inner,outer:10,auto,total,manual:isFinite(manual)}}
+function pageMargins(W,pageNo=1,totalPages=null){const b=bindingState(totalPages),odd=pageNo%2===1;
+ let x0=b.outer,x1=W-b.outer,yOff=0;
+ if(b.dir==='left'){if(odd){x0=b.inner}else{x1=W-b.inner}}
+ else if(b.dir==='right'){if(odd){x1=W-b.inner}else{x0=b.inner}}
+ else if(b.dir==='top'){yOff=odd?b.inner-10:-(b.inner-10)}
+ return{x0,x1,yOff,inner:b.inner,outer:b.outer,dir:b.dir,odd,contentW:x1-x0}}
+function renderSetupCards(){const st=setupState(),sc=96/210;
+ if(st.orientation!=='square')selectedOrientation=st.orientation;
+ document.querySelectorAll('[data-orientation]').forEach(b=>b.classList.toggle('active',b.dataset.orientation===selectedOrientation));
+ document.querySelectorAll('[data-binding] .spineShape').forEach(el=>{el.style.width=selectedOrientation==='landscape'?'72px':'52px';el.style.height=selectedOrientation==='landscape'?'52px':'72px'});
+ $('sizeCards').innerHTML=[...SIZE_PRESETS.map(p=>({id:p.id,label:p.label,...presetDims(p,selectedOrientation)})),{id:'custom',label:'自訂',widthMm:st.trimWidthMm,heightMm:st.trimHeightMm}]
+ .map(p=>{const w=Math.max(30,p.widthMm*sc),h=Math.max(30,p.heightMm*sc);
+  const bd=bindingState(),sp=bd.dir==='left'?'border-left:9px solid #999':bd.dir==='right'?'border-right:9px solid #999':bd.dir==='top'?'border-top:9px solid #999':'';
+  return `<button type="button" class="setupCard${st.presetId===p.id?' active':''}" data-size="${p.id}"><span class="setupShape" style="width:${w}px;height:${h}px;${sp}"></span>${p.label}${p.id==='custom'?'':(selectedOrientation==='landscape'?' 橫式':' 直式')}<small>${p.widthMm} × ${p.heightMm} mm</small></button>`}).join('');
+ document.querySelectorAll('[data-size]').forEach(btn=>btn.onclick=()=>{const p0=SIZE_PRESETS.find(x=>x.id===btn.dataset.size);const p=p0?presetDims(p0,selectedOrientation):null;
+  if(p){selectedSizeId=p0.id;$('plannerW').value=p.widthMm;$('plannerH').value=p.heightMm;$('setupW').value=p.widthMm;$('setupH').value=p.heightMm;$('plannerSize').value=p.widthMm+'x'+p.heightMm}
+  else{selectedSizeId='custom';$('plannerSize').value='custom'}
+  syncSetup();if(!p){$('setupW').focus();$('setupW').select()}});
+ const bd=bindingState(),bl=bleedState(),gm=pageMargins(st.trimWidthMm,1),warn=gm.contentW<60?' ⚠ 版心寬度小於 60mm，閱讀困難，請加大紙張或減小裝訂邊。':'';
+ $('setupInfo').textContent=`單頁尺寸 ${sizeLabel(st)} ${st.trimWidthMm} × ${st.trimHeightMm} mm（${st.orientation==='landscape'?'橫式 Landscape':st.orientation==='portrait'?'直式 Portrait':'正方形'}）｜裝訂 ${BINDING_LABEL[bd.dir]}，內側 ${bd.inner}mm${bd.manual?'（手填）':'（自動，總頁數約 '+bd.total+'）'}、外側 ${bd.outer}mm，版心寬 ${Math.round(gm.contentW*10)/10}mm，奇偶頁鏡像。出血各 ${bl}mm（總共 ${Math.round(bl*20)/10}mm），PDF 頁面 ${Math.round((st.trimWidthMm+2*bl)*10)/10} × ${Math.round((st.trimHeightMm+2*bl)*10)/10} mm、TrimBox ${st.trimWidthMm} × ${st.trimHeightMm} mm，依序排列。${warn}`;
+ if(document.activeElement!==$('setupW'))$('setupW').value=st.trimWidthMm;if(document.activeElement!==$('setupH'))$('setupH').value=st.trimHeightMm; // 打字中不覆寫欄位，否則刪字/小數點會被還原、無法輸入
+ updateTemplateSizeUI();if(document.getElementById('cousinPreview'))cousinPreviewSvg()}
+function syncSetup(){ // clamp 50-300 防呆：誤輸 1480 或 0 不會讓方眼迴圈爆炸
+ for(const id of['plannerW','plannerH','setupW','setupH']){const el=$(id);if(el)el.value=clampTrim(el.value)}
+ $('plannerW').value=$('setupW').value;$('plannerH').value=$('setupH').value;
+ const st=setupState();$('plannerSize').value=st.presetId==='custom'?'custom':st.trimWidthMm+'x'+st.trimHeightMm;
+ renderSetupCards()}
+const cousinBase=(W,H)=>W>H?{bw:210,bh:148,landscape:true}:{bw:148,bh:210,landscape:false}; // 模板直/橫兩種規格：橫式 210×148 基準重排，不壓扁直式
+// 橫式待辦行高：實體 7mm（線到線），換算回基準座標 7/sy；直式維持 5.7。top=方格區起點，待辦開時下移避開三列。
+const todoRowBase=(W,H)=>W>H?7/(H/148):5.7;
+const dailyGridTop=(W,H,todoOn)=>{const r=todoRowBase(W,H);return W>H&&todoOn?39+3*r+2.5:61};
+// ---- A5 one-page-a-day planner template (elements referenced from Hobonichi Cousin specs, redrawn; no copyrighted quotes/content) ----
+const MONTH_COLORS=[[.75,.25,.25],[.85,.45,.2],[.85,.65,.15],[.45,.65,.3],[.25,.6,.45],[.2,.55,.7],[.25,.4,.8],[.45,.35,.75],[.65,.3,.6],[.8,.35,.45],[.55,.4,.3],[.35,.45,.55]];
+function cousinNotes(){try{return parseYearNotes(document.getElementById('yearNotesData')?.value||'{}')}catch(e){return{}}}
+function cousinNoteFor(o,dt){return ((o&&o.notes)||{})[yearNoteKey(dt)]?.note||''}
+function fitNoteText(t,maxMm,size,font){let out=String(t||'');if(!font||!font.widthOfTextAtSize)return out.slice(0,30);const maxPt=mm2pt(Math.max(1,maxMm));while(out&&font.widthOfTextAtSize(out,size)>maxPt)out=out.slice(0,-1);return out}
+function cousinOpts(){const ds=$('cousinDate').value||'2027-01-01',[y,m,d]=ds.split('-').map(Number);
+ const st=setupState();return{days:Math.min(732,Math.max(1,+$('plannerDays')?.value||1)),type:$('cousinType').value,W:st.trimWidthMm,H:st.trimHeightMm,orientation:st.orientation,presetId:st.presetId,sizeLabel:sizeLabel(st),date:new Date(Date.UTC(y,m-1,d)),title:$('cousinTitle').value.trim(),
+ todos:$('cousinTodos').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),
+ memo:$('cousinMemo').value.trim(),footer:$('cousinFooter').value.trim(),
+ grid:$('cousinGrid').checked,timeline:$('cousinTimeline').checked,todoOn:$('cousinTodoOn').checked,
+ miniCal:$('cousinMiniCal').checked,moon:$('cousinMoon').checked,tab:$('cousinTab').checked,notes:cousinNotes()}}
+function escHtml(t){return String(t||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
+function moonAge(dt){const syn=29.53058867,ref=Date.UTC(2000,0,6,18,14);
+ let age=((dt.getTime()-ref)/86400000)%syn;if(age<0)age+=syn;return age}
+// 月相陰影路徑（預覽/PDF/SVG 共用同一幾何）：外側半圓＋晨昏線橢圓弧，全部落在月亮圓內，不溢出。
+// 盈月(p<.5)暗左、虧月(p>.5)暗右；晨昏線 rx=r*|cos(2πp)|，新月全暗、滿月全亮。
+function moonShadowPath(x,y,r,dt){const p=moonAge(dt)/29.53058867,rx=Math.max(.001,Math.abs(Math.cos(2*Math.PI*p))*r);
+ const outer=p<.5?0:1,term=((p>0&&p<.25)||(p>.5&&p<.75))?0:1,f=n=>Math.round(n*1000)/1000;
+ return `M ${f(x)} ${f(y-r)} A ${f(r)} ${f(r)} 0 0 ${outer} ${f(x)} ${f(y+r)} A ${f(rx)} ${f(r)} 0 0 ${term} ${f(x)} ${f(y-r)} Z`}
+function dayOfYear(dt){return Math.floor((Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate())-Date.UTC(dt.getUTCFullYear(),0,0))/86400000)}
+function mondayOf(dt){const d=new Date(dt);const diff=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-diff);return d}
+async function cousinAssets(doc,o,includeMemo=true){ // 中文活字：繁體中文字型子集嵌入，不再轉圖片
+ return{title:{text:o.title,wMm:62,hMm:8,size:13,lineMm:7,bold:true},
+ todos:{text:o.todos.join('\n'),wMm:92,hMm:3*todoRowBase(o.W||148,o.H||210),size:11,lineMm:todoRowBase(o.W||148,o.H||210)},
+ memo:includeMemo?{text:o.memo,wMm:96,hMm:104,size:11,lineMm:5.6}:null,
+ footer:{text:o.footer,wMm:78,hMm:7,size:9,lineMm:5}}}
+function drawAsset(page,asset,x,yTop,W,H,sx=1,sy=1,fonts=null,dy=0){if(!asset||!asset.text)return;
+ const font=fonts?(asset.bold?fonts.tcBold||fonts.tc:fonts.tc):null;if(!font||fonts.fallback&&hasCJK(asset.text))return; // 字型載入失敗不崩潰
+ const size=asset.size*Math.min(sx,sy),maxW=mm2pt(asset.wMm*sx),lines=[];
+ for(const para of String(asset.text).split('\n')){let line='';
+  for(const ch of para){if(font.widthOfTextAtSize(line+ch,size)>maxW&&line){lines.push(line);line=ch}else line+=ch}
+  lines.push(line)}
+ lines.slice(0,Math.max(1,Math.floor(asset.hMm/asset.lineMm))).forEach((ln,i)=>{
+  page.drawText(ln,{x:mm2pt(bleedState()+x*sx),y:mm2pt(H+bleedState()-(yTop+dy+asset.size*25.4/72+i*asset.lineMm)*sy),size,font,color:K100()})})}
+function cousinDrawer(page,W,H,fonts,odd=true){const{bw,bh,landscape}=cousinBase(W,H),sx=W/bw,sy=H/bh,S=Math.min(sx,sy),dy=pageMargins(bw,odd?1:2).yOff*bh/H,bl=bleedState();
+ const ink=K100(),grey=K100(),light=Kshade(.30),red=K100(); // 文字 K100、方格 K30
+ return{sx,sy,S,dy,bw,bh,landscape,ink,grey,light,red,
+ txt:(t,x,y,size,f=fonts.font,c=ink)=>page.drawText(t,{x:mm2pt(bl+x*sx),y:mm2pt(H+bl-(y+dy)*sy),size:size*S,font:f,color:c}),
+ txtR:(t,x,y,size,f=fonts.font,c=ink)=>page.drawText(t,{x:mm2pt(bl+x*sx)-f.widthOfTextAtSize(t,size*S),y:mm2pt(H+bl-(y+dy)*sy),size:size*S,font:f,color:c}),
+ line:(x1,y1,x2,y2,t=.4,c=ink)=>page.drawLine({start:{x:mm2pt(bl+x1*sx),y:mm2pt(H+bl-(y1+dy)*sy)},end:{x:mm2pt(bl+x2*sx),y:mm2pt(H+bl-(y2+dy)*sy)},thickness:t,color:c}),
+ rect:(x,y,w,h,t=.5,bc=ink,fill=null)=>page.drawRectangle({x:mm2pt(bl+x*sx),y:mm2pt(H+bl-(y+dy+h)*sy),width:mm2pt(w*sx),height:mm2pt(h*sy),borderWidth:t,borderColor:bc,...(fill?{color:fill}:{})}),
+ circle:(x,y,r,fill=null,bc=ink)=>page.drawCircle({x:mm2pt(bl+x*sx),y:mm2pt(H+bl-(y+dy)*sy),size:mm2pt(r*S),borderWidth:.6,borderColor:bc,...(fill?{color:fill}:{})})}}
+function drawMiniCalendar(page,fonts,x,yTop,dt,highlight,W=148,H=210,odd=true){
+ const dr=cousinDrawer(page,W,H,fonts,odd),y=dt.getUTCFullYear(),m=dt.getUTCMonth();
+ const first=new Date(Date.UTC(y,m,1)),start=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ const cw=5.1,ch=4.1;
+ dr.rect(x-1,yTop-1,cw*7+2,ch*7+5,.4,dr.light,cmyk(0,0,0,0));
+ dr.txt(MO[m]+' '+y,x,yTop+3,7,fonts.bold,dr.grey);
+ ['M','T','W','T','F','S','S'].forEach((t,i)=>dr.txt(t,x+i*cw+1,yTop+6.4,6,fonts.font,i===6?dr.red:dr.grey));
+ for(let d=1;d<=days;d++){const idx=start+d-1,col=idx%7,row=Math.floor(idx/7);
+  const cx=x+col*cw,cy=yTop+9.2+row*ch;
+  if(d===highlight)dr.circle(cx+cw/2,cy-.85,1.95,null,dr.red); // 當日圓形標記，數字正中圓心
+  const dw=fonts.font.widthOfTextAtSize(String(d),6.5*dr.S)/mm2pt(dr.sx);
+  dr.txt(String(d),cx+cw/2-dw/2,cy,6.5,fonts.font,col===6?dr.red:dr.ink)}}
+function drawMoon(page,fonts,x,y,dt,W=148,H=210,odd=true){const dr=cousinDrawer(page,W,H,fonts,odd),age=moonAge(dt),r=3.2,bl=bleedState();
+ dr.circle(x,y,r,cmyk(0,0,0,0),dr.grey);
+ page.drawSvgPath(moonShadowPath(0,0,r,dt),{x:mm2pt(bl+x*dr.sx),y:mm2pt(H+bl-(y+dr.dy)*dr.sy),scale:mm2pt(dr.S),color:dr.ink});
+ dr.circle(x,y,r,null,dr.grey);
+ dr.txt('MOON '+age.toFixed(1),x+4.5,y+1,6.5,fonts.font,dr.grey)}
+function drawMonthTab(page,dt,odd,W=148,H=210,fonts=null){const{bw,bh}=cousinBase(W,H),sx=W/bw,sy=H/bh,S=Math.min(sx,sy),dir=bindingState().dir;
+ const outerRight=dir==='right'?!odd:true; // 月分圓標在外側邊，不進裝訂邊
+ const tabH=(bh-36)/12,cy=(18+(dt.getUTCMonth()+.5)*tabH)*sy,cx=outerRight?W-3.6:3.6,r=3; // 實體直徑 6mm 圓，月份數字正中
+ page.drawCircle({x:mm2pt(bleedState()+cx),y:mm2pt(H+bleedState()-cy),size:mm2pt(r),color:Kshade(.35),borderWidth:.6,borderColor:Kshade(.35)});
+ if(fonts){const t=String(dt.getUTCMonth()+1),size=10*S,f=fonts.bold||fonts.font;
+  page.drawText(t,{x:mm2pt(bleedState()+cx)-f.widthOfTextAtSize(t,size)/2,y:mm2pt(H+bleedState()-cy)-size*.35,size,font:f,color:cmyk(0,0,0,0)})}}
+// ===== MODULE 2 母版 Form XObject 複用：重複格線只存一份 =====
+function drawCousinStatic(page,fonts,o,odd,W=148,H=210,totalPages=null){const dr=cousinDrawer(page,W,H,fonts,odd);
+ const g=pageMargins(dr.bw,odd?1:2,totalPages),x0=g.x0,x1=g.x1;
+ dr.line(x0,39,x1,39,.9);
+ const tRow=todoRowBase(W,H);
+ if(o.todoOn)for(let i=0;i<3;i++){const cb=3.6*dr.S/dr.sy,y=dr.landscape?39+i*tRow+(tRow-cb)/2:42+i*5.7;dr.rect(x0,y,3.6*dr.S/dr.sx,cb,.6,dr.grey); // 勾選框等比正方形，不拉伸；橫式置中於 7mm 列
+  dr.line(x0+6,dr.landscape?39+(i+1)*tRow:y+4.4,x1,dr.landscape?39+(i+1)*tRow:y+4.4,.3,dr.light)}
+ const top=dailyGridTop(W,H,o.todoOn),bottom=dr.bh-14-(dr.dy>0?dr.dy:0),gridX=x0+24;
+ if(o.grid){for(let x=gridX;x<=x1+.01;x+=3.7/dr.sx)dr.line(x,top,x,bottom,.25,dr.light);
+  for(let y=top;y<=bottom+.01;y+=3.7/dr.sy)dr.line(gridX,y,x1,y,.25,dr.light)}
+ if(o.timeline){const step=(bottom-top)/24;
+  for(let h=0;h<=24;h++){const y=top+h*step;
+   if(h%3===0)dr.txt(String(h),x0,y+1.2,7,fonts.font,dr.grey);
+   dr.circle(x0+15,y,.55,dr.grey,dr.grey);
+   if(h<24)dr.line(x0+17.5,y+step/2,x0+20.5,y+step/2,.35,dr.grey)}
+  dr.line(x0+21,top,x0+21,bottom,.35,dr.light)}}
+async function cousinStaticTemplates(doc,fonts,o,W,H,totalPages=null){ // 底格母版奇偶各 1 份（裝訂邊鏡像），365 頁共用
+ const tdoc=await PDFDocument.create();
+ const tf=await embedPlannerFonts(tdoc,false);
+ for(const odd of[true,false]){const tp=tdoc.addPage([mm2pt(W+2*bleedState()),mm2pt(H+2*bleedState())]);drawCousinStatic(tp,tf,o,odd,W,H,totalPages)}
+ const embs=await doc.embedPdf(await tdoc.save({useObjectStreams:true}),[0,1]);
+ return{odd:embs[0],even:embs[1]}}
+function drawCousinDaily(page,fonts,assets,o,dt,pageNo,dayIndex,totalDays,W=148,H=210,staticEmb=null){
+ const odd=pageNo%2===1,dr=cousinDrawer(page,W,H,fonts,odd),g=pageMargins(dr.bw,pageNo,totalDays),x0=g.x0,x1=g.x1;
+ const wd=WD[dt.getUTCDay()],isSun=dt.getUTCDay()===0;
+ if(staticEmb)page.drawPage(odd?staticEmb.odd:staticEmb.even,{x:0,y:0,width:mm2pt(W+2*bleedState()),height:mm2pt(H+2*bleedState())});
+ else drawCousinStatic(page,fonts,o,odd,W,H);
+ if(o.tab)drawMonthTab(page,dt,odd,W,H,fonts);
+ dr.txt(String(dt.getUTCFullYear())+'  '+MO[dt.getUTCMonth()],x0,13,10,fonts.font,dr.grey);
+ dr.txtR('W'+pad(isoWeek(dt))+'   DAY '+pad(dayIndex+1,3)+' / '+totalDays,x1,13,10,fonts.font,dr.grey);
+ dr.txt(pad(dt.getUTCMonth()+1)+' / '+pad(dt.getUTCDate()),x0,29,32,fonts.bold,isSun?dr.red:dr.ink);
+ dr.txt(wd,x0+47,29,19,fonts.bold,isSun?dr.red:dr.ink);
+ drawAsset(page,assets.title,x1-62,17,W,H,dr.sx,dr.sy,fonts,dr.dy);
+ if(o.moon)drawMoon(page,fonts,x0+3.5,35,dt,W,H,odd);
+ dr.txt('DAY '+dayOfYear(dt)+' OF YEAR',x0+24,36,8,fonts.font,dr.grey);
+ if(o.todoOn)drawAsset(page,assets.todos,x0+6,dr.landscape?33.82+todoRowBase(W,H):41.2,W,H,dr.sx,dr.sy,fonts,dr.dy);
+ const top=dailyGridTop(W,H,o.todoOn),gridX=x0+24;
+ const dNote=cousinNoteFor(o,dt);if(dNote)dr.txt(fitNoteText(dNote,(x1-x0)*(dr.bw/W)-4,10,fonts.tc||fonts.font),x0,dr.landscape&&o.todoOn?top-1.2:58.5,10,fonts.tc||fonts.font,dr.ink);
+ drawAsset(page,assets.memo,gridX+2,top+2,W,H,dr.sx,dr.sy,fonts,dr.dy);
+ if(o.miniCal)drawMiniCalendar(page,fonts,x1-36,dr.bh-46-(dr.dy>0?dr.dy:0),dt,dt.getUTCDate(),W,H,odd);
+ drawAsset(page,assets.footer,x0,dr.bh-10,W,H,dr.sx,dr.sy,fonts,dr.dy>0?0:dr.dy);
+ dr.txtR(String(pageNo),x1,dr.bh-5-(dr.dy>0?dr.dy:0),9,fonts.font,dr.grey)}
+function drawCousinWeekly(page,fonts,assets,o){
+ const W=o.W||148,H=o.H||210,dr=cousinDrawer(page,W,H,fonts,true),mon=mondayOf(o.date),g=pageMargins(dr.bw,1),x0=g.x0,x1=g.x1;
+ if(o.tab)drawMonthTab(page,mon,true,W,H,fonts);
+ const sun=new Date(mon.getTime()+6*86400000),fmtD=d=>pad(d.getUTCMonth()+1)+'/'+pad(d.getUTCDate());
+ dr.txt('WEEK  W'+pad(isoWeek(mon)),x0,14,11,fonts.font,dr.grey);
+ dr.txt(fmtD(mon)+' - '+fmtD(sun),x0,29,26,fonts.bold);
+ drawAsset(page,assets.title,x1-62,17,W,H,dr.sx,dr.sy,fonts,dr.dy);
+ if(o.miniCal)drawMiniCalendar(page,fonts,x1-36,33,mon,mon.getUTCDate(),W,H,true);
+ const top=dr.landscape?62:73,bottom=dr.bh-22,left=x0+10,colW=(x1-left)/7,rowH=(bottom-top)/24;
+ for(let i=0;i<7;i++){const d=new Date(mon.getTime()+i*86400000),x=left+i*colW;
+  dr.txt(WD[d.getUTCDay()],x+1,top-9,8,fonts.bold,i===6?dr.red:dr.ink);
+  dr.txt(String(d.getUTCDate()),x+1,top-3,11,fonts.bold,i===6?dr.red:dr.ink);
+  const wNote=cousinNoteFor(o,d);if(wNote)dr.txt(fitNoteText(wNote,colW*(dr.bw/W)-2,7,fonts.tc||fonts.font),x+1,top+4,7,fonts.tc||fonts.font,dr.ink);
+  dr.line(x,top,x,bottom,.45,i===6?dr.red:dr.grey)}
+ dr.line(x1,top,x1,bottom,.45,dr.grey);
+ for(let h=0;h<=24;h++){const y=top+h*rowH,hour=(5+h)%24;
+  if(o.timeline&&h%3===0)dr.txt(String(hour),x0,y+1.2,7,fonts.font,dr.grey);
+  dr.line(left,y,x1,y,h%6===0?.45:.22,h%6===0?dr.grey:dr.light);
+  if(o.grid&&h<24)for(let yy=y+rowH/2;yy<y+rowH;yy+=3.7/dr.sy)if(yy<bottom)dr.line(left,yy,x1,yy,.15,dr.light)}
+ if(o.todoOn){dr.txt('TODO',x0,dr.bh-14-(dr.dy>0?dr.dy:0),9,fonts.bold,dr.grey);
+  const step=(x1-x0-16)/3;
+  for(let i=0;i<3;i++)dr.rect(x0+16+i*step,dr.bh-17.5-(dr.dy>0?dr.dy:0),3.6*dr.S/dr.sx,3.6*dr.S/dr.sy,.6,dr.grey);
+  drawAsset(page,assets.todos,x0+21,dr.bh-18.5,W,H,dr.sx,dr.sy,fonts,dr.dy>0?0:dr.dy)}
+ drawAsset(page,assets.footer,x0,dr.bh-10,W,H,dr.sx,dr.sy,fonts,dr.dy>0?0:dr.dy);
+ dr.txtR((o.sizeLabel||'A5')+' WEEKLY',x1,dr.bh-5-(dr.dy>0?dr.dy:0),8,fonts.font,dr.grey)}
+function drawCousinMonthly(page,fonts,assets,o){
+ const W=o.W||148,H=o.H||210,dr=cousinDrawer(page,W,H,fonts,true),dt=o.date,y=dt.getUTCFullYear(),m=dt.getUTCMonth(),g=pageMargins(dr.bw,1),mx0=g.x0,mx1=g.x1;
+ if(o.tab)drawMonthTab(page,dt,true,W,H,fonts);
+ dr.txt(String(y),mx0,14,11,fonts.font,dr.grey);
+ dr.txt(pad(m+1)+'  '+MO[m],mx0,31,34,fonts.bold);
+ drawAsset(page,assets.title,mx1-62,17,W,H,dr.sx,dr.sy,fonts,dr.dy);
+ if(o.moon)drawMoon(page,fonts,mx0+4,39,dt,W,H,true);
+ const x0=mx0+13,x1=mx1,top=48,left=x0,cellW=(x1-left)/7,cellH=dr.landscape?11.5:19;
+ ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((t,i)=>dr.txt(t,left+i*cellW+2,top-3,8,fonts.bold,i===6?dr.red:dr.ink));
+ const first=new Date(Date.UTC(y,m,1)),start=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ for(let r=0;r<6;r++){const rowDate=new Date(Date.UTC(y,m,1-start+r*7));
+  dr.txt('W'+pad(isoWeek(rowDate)),mx0+1,top+r*cellH+6,7,fonts.font,dr.grey);
+  for(let c=0;c<7;c++){const x=left+c*cellW,yy=top+r*cellH,d=r*7+c-start+1;
+   dr.rect(x,yy,cellW,cellH,.45,c===6?dr.red:dr.grey);
+   if(o.grid)for(let gx=x+3.7/dr.sx;gx<x+cellW;gx+=3.7/dr.sx)dr.line(gx,yy,gx,yy+cellH,.15,dr.light);
+   if(d>=1&&d<=days){dr.txt(String(d),x+2,yy+6,11,fonts.bold,c===6?dr.red:dr.ink);
+    const mNote=cousinNoteFor(o,new Date(Date.UTC(y,m,d)));if(mNote)dr.txt(fitNoteText(mNote,cellW*(dr.bw/W)-3,7,fonts.tc||fonts.font),x+2,yy+11,7,fonts.tc||fonts.font,dr.ink)}}} 
+ const freeY=top+6*cellH+8;
+ dr.txt('FREE SPACE',mx0,freeY,9,fonts.bold,dr.grey);
+ drawAsset(page,assets.memo,mx0,freeY+2,W,H,dr.sx,dr.sy,fonts,dr.dy);
+ drawAsset(page,assets.footer,mx0,dr.bh-10,W,H,dr.sx,dr.sy,fonts,dr.dy>0?0:dr.dy);
+ dr.txtR((o.sizeLabel||'A5')+' MONTHLY',mx1,dr.bh-5-(dr.dy>0?dr.dy:0),8,fonts.font,dr.grey)}
+async function buildCousinPdf(){const o=cousinOpts(),doc=await PDFDocument.create();
+ const fonts=await embedPlannerFonts(doc,hasCJK(o.title+o.todos.join('')+o.memo+o.footer)||true);
+ const assets=await cousinAssets(doc,o,true);
+ const days=Math.min(732,Math.max(1,o.days||1));
+ const pages=o.type==='weekly'?Math.ceil(days/7):o.type==='monthly'?Math.max(1,Math.round(days/30)):days;
+ for(let i=0;i<pages;i++){
+  if(typeof __onProgress==='function')__onProgress(i,pages);
+  const page=doc.addPage([mm2pt(o.W+2*bleedState()),mm2pt(o.H+2*bleedState())]);setFullBoxes(page);
+  if(o.type==='weekly')drawCousinWeekly(page,fonts,assets,{...o,date:new Date(o.date.getTime()+i*7*86400000)});
+  else if(o.type==='monthly'){const d0=o.date;drawCousinMonthly(page,fonts,assets,{...o,date:new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth()+i,1))})}
+  else{const dt=new Date(o.date.getTime()+i*86400000);drawCousinDaily(page,fonts,assets,o,dt,i+1,i,days,o.W,o.H)}
+ }
+ o.pages=pages;
+ try{doc.catalog.set(PDFName.of('ViewerPreferences'),doc.context.obj({PrintScaling:PDFName.of('None')}))}catch(e){}
+ doc.setTitle((o.sizeLabel||'')+' planner template '+o.type+' '+o.W+'x'+o.H+'mm');doc.setProducer('iPaper Planner Software template (pdf-lib)');
+ return{bytes:await doc.save({useObjectStreams:true}),o}}
+
+// ===== SVG 編輯匯出（分流：印刷 PDF 不碰圖層；Illustrator 用 SVG 三群組）=====
+const svgN=n=>Math.round(n*1000)/1000;
+const ptMm=pt=>pt*25.4/72;
+function svgDocument(W,H,grid,text,title){
+ return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="${svgN(W)}mm" height="${svgN(H)}mm" viewBox="0 0 ${svgN(W)} ${svgN(H)}" version="1.1">
+<title>${escHtml(title)}</title><desc>Page size ${svgN(W)} x ${svgN(H)} mm. Layers: Grid, Text (live editable text).</desc>
+<g id="Grid" inkscape:label="Grid" data-name="Grid"><title>Grid</title>${grid}</g>
+<g id="Text" inkscape:label="Text" data-name="Text" font-family="'${FONT_CATALOG[document.getElementById('fontLatin')?.value||'inter'].family}', '${FONT_CATALOG[document.getElementById('fontTC')?.value||'noto-sans-tc'].family}', sans-serif"><title>Text</title>${text}</g>
+</svg>`}
+function svgCanvas(){const G=[],T=[];const mono=isMonoK();let dy=0,scx=1,scy=1;const uni=()=>Math.min(scx,scy);const ctr=(x,y)=>` transform="translate(${svgN(x)} ${svgN(y+dy)}) scale(${svgN(uni()/scx)} ${svgN(uni()/scy)}) translate(${svgN(-x)} ${svgN(-(y+dy))})"`; // 等比不拉伸：外層 scale(sx sy) 填版面，字/圓反向補償回等比
+ const C={ink:'#000000',grey:'#000000',light:'#b3b3b3',red:mono?'#000000':'#ad2929'}; // Grid K30、Text K100
+ const line=(x1,y1,x2,y2,t=.4,c=C.ink)=>G.push(`<line x1="${svgN(x1)}" y1="${svgN(y1+dy)}" x2="${svgN(x2)}" y2="${svgN(y2+dy)}" stroke="${c}" stroke-width="${svgN(ptMm(t))}"/>`);
+ const rect=(x,y,w,h,t=.5,c=C.ink,fill='none',square=false)=>G.push(`<rect x="${svgN(x)}" y="${svgN(y+dy)}" width="${svgN(w)}" height="${svgN(h)}" fill="${fill}" stroke="${c}" stroke-width="${svgN(ptMm(t))}"${square?ctr(x,y):''}/>`);
+ const circle=(x,y,r,fill='none',c=C.ink)=>G.push(`<circle cx="${svgN(x)}" cy="${svgN(y+dy)}" r="${svgN(r)}" fill="${fill}" stroke="${c}" stroke-width="${svgN(ptMm(.6))}"${ctr(x,y)}/>`);
+ const path=(d,cx,cy,fill=C.ink)=>G.push(`<path d="${d}" fill="${fill}"${ctr(cx,cy)}/>`);
+ const txt=(t,x,y,sizePt,bold=false,c=C.ink,anchor='start')=>{if(t===''||t==null)return;
+  T.push(`<text x="${svgN(x)}" y="${svgN(y+dy)}" font-size="${svgN(ptMm(sizePt))}"${bold?' font-weight="700"':''} fill="${c}" text-anchor="${anchor}"${ctr(x,y)}>${escHtml(t)}</text>`)};
+ const wrap=(text,maxW,sizePt)=>{const em=ptMm(sizePt),out=[];
+  for(const para of String(text||'').split('\n')){let ln='',w=0;
+   for(const ch of para){const cw=(ch.charCodeAt(0)>255?1:.55)*em;
+    if(w+cw>maxW&&ln){out.push(ln);ln=ch;w=cw}else{ln+=ch;w+=cw}}
+   out.push(ln)}
+  return out};
+ const multi=(text,x,y,sizePt,lineMm,maxW,bold=false,c=C.ink,maxLines=99)=>{
+  wrap(text,maxW,sizePt).slice(0,maxLines).forEach((ln,i)=>txt(ln,x,y+i*lineMm,sizePt,bold,c))};
+ return{G,T,C,line,rect,circle,path,txt,multi,setDy:v=>{dy=v},getDy:()=>dy,setScale:(a,b)=>{scx=a;scy=b},grid:()=>G.join(''),text:()=>T.join('')}}
+function svgMiniCalendar(cv,x,yTop,dt,highlight){const{C}=cv,y=dt.getUTCFullYear(),m=dt.getUTCMonth();
+ const first=new Date(Date.UTC(y,m,1)),start=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),cw=5.1,ch=4.1;
+ cv.rect(x-1,yTop-1,cw*7+2,ch*7+5,.4,C.light,'#ffffff');
+ cv.txt(MO[m]+' '+y,x,yTop+3,7,true,C.grey);
+ ['M','T','W','T','F','S','S'].forEach((t,i)=>cv.txt(t,x+i*cw+1,yTop+6.4,6,false,i===6?C.red:C.grey));
+ for(let d=1;d<=days;d++){const idx=start+d-1,col=idx%7,row=Math.floor(idx/7),cx=x+col*cw,cy=yTop+9.2+row*ch;
+  if(d===highlight)cv.circle(cx+cw/2,cy-.85,1.95,'none',C.red); // 當日圓形，數字正中
+  cv.txt(String(d),cx+cw/2,cy,6.5,false,col===6?C.red:C.ink,'middle')}}
+function svgMoon(cv,x,y,dt){const{C}=cv,age=moonAge(dt),r=3.2;
+ cv.circle(x,y,r,'#ffffff',C.grey);
+ cv.path(moonShadowPath(x,y+cv.getDy(),r,dt),x,y,C.ink);
+ cv.circle(x,y,r,'none',C.grey);
+ cv.txt('MOON '+age.toFixed(1),x+4.5,y+1,6.5,false,C.grey)}
+function svgMonthTab(cv,dt,odd,sx=1,bw=148,bh=210,sy=1){const dir=bindingState().dir,outerRight=dir==='right'?!odd:true,tabH=(bh-36)/12,S=Math.min(sx,sy);
+ const cx=outerRight?bw-3.6/sx:3.6/sx,cy=18+(dt.getUTCMonth()+.5)*tabH; // 實體直徑 6mm 圓，月份正中，同 PDF
+ cv.circle(cx,cy,3/S,'#a6a6a6','#a6a6a6');
+ cv.txt(String(dt.getUTCMonth()+1),cx,cy+ptMm(10)*.35,10,true,'#ffffff','middle')}
+function buildCousinSvg(oIn){const o=oIn||cousinOpts(),cv=svgCanvas(),{C}=cv,W=o.W||148,H=o.H||210,{bw,bh,landscape}=cousinBase(W,H),sx=W/bw,sy=H/bh,dt=o.date,gm=pageMargins(bw,1);cv.setDy(gm.yOff);cv.setScale(sx,sy);
+ if(o.type==='weekly'){const mon=mondayOf(dt),sun=new Date(mon.getTime()+6*86400000),x0=gm.x0,x1=gm.x1;
+  const fmtD=d=>pad(d.getUTCMonth()+1)+'/'+pad(d.getUTCDate());
+  if(o.tab)svgMonthTab(cv,mon,true,sx,bw,bh,sy);
+  cv.txt('WEEK  W'+pad(isoWeek(mon)),x0,14,11,false,C.grey);
+  cv.txt(fmtD(mon)+' - '+fmtD(sun),x0,29,26,true);
+  cv.multi(o.title,x1-62,21,13,7,62,true,C.ink,1);
+  if(o.miniCal)svgMiniCalendar(cv,x1-36,33,mon,mon.getUTCDate());
+  const top=landscape?62:73,bottom=bh-22,left=x0+10,colW=(x1-left)/7,rowH=(bottom-top)/24;
+  for(let i=0;i<7;i++){const d=new Date(mon.getTime()+i*86400000),x=left+i*colW;
+   cv.txt(WD[d.getUTCDay()],x+1,top-9,8,true,i===6?C.red:C.ink);
+   cv.txt(String(d.getUTCDate()),x+1,top-3,11,true,i===6?C.red:C.ink);
+   const wNote=cousinNoteFor(o,d);if(wNote)cv.multi(wNote,x+1,top+4,7,3.5,colW-2,false,C.ink,1);
+   cv.line(x,top,x,bottom,.45,i===6?C.red:C.grey)}
+  cv.line(x1,top,x1,bottom,.45,C.grey);
+  for(let h=0;h<=24;h++){const y=top+h*rowH,hour=(5+h)%24;
+   if(o.timeline&&h%3===0)cv.txt(String(hour),x0,y+1.2,7,false,C.grey);
+   cv.line(left,y,x1,y,h%6===0?.45:.22,h%6===0?C.grey:C.light);
+   if(o.grid&&h<24)for(let yy=y+rowH/2;yy<y+rowH;yy+=3.7/sy)if(yy<bottom)cv.line(left,yy,x1,yy,.15,C.light)}
+  if(o.todoOn){cv.txt('TODO',x0,bh-14-(gm.yOff>0?gm.yOff:0),9,true,C.grey);
+   const step=(x1-x0-16)/3;
+   for(let i=0;i<3;i++){cv.rect(x0+16+i*step,bh-17.5-(gm.yOff>0?gm.yOff:0),3.6,3.6,.6,C.grey,'none',true);
+    if(o.todos[i])cv.multi(o.todos[i],x0+21+i*step,bh-14.5-(gm.yOff>0?gm.yOff:0),11,5.7,32,false,C.ink,1)}}
+  cv.multi(o.footer,x0,bh-6-(gm.yOff>0?gm.yOff:0),9,5,78,false,C.ink,1);
+  cv.txt((o.sizeLabel||'A5')+' WEEKLY',x1,bh-5-(gm.yOff>0?gm.yOff:0),8,false,C.grey,'end');
+ }else if(o.type==='monthly'){const y=dt.getUTCFullYear(),m=dt.getUTCMonth();
+  if(o.tab)svgMonthTab(cv,dt,true,sx,bw,bh,sy);
+  cv.txt(String(y),gm.x0,14,11,false,C.grey);
+  cv.txt(pad(m+1)+'  '+MO[m],gm.x0,31,34,true);
+  cv.multi(o.title,gm.x1-62,21,13,7,62,true,C.ink,1);
+  if(o.moon)svgMoon(cv,gm.x0+4,39,dt);
+  const x0=gm.x0+13,x1=gm.x1,top=48,left=x0,cellW=(x1-left)/7,cellH=landscape?11.5:19;
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((t,i)=>cv.txt(t,left+i*cellW+2,top-3,8,true,i===6?C.red:C.ink));
+  const first=new Date(Date.UTC(y,m,1)),start=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  for(let r=0;r<6;r++){const rowDate=new Date(Date.UTC(y,m,1-start+r*7));
+   cv.txt('W'+pad(isoWeek(rowDate)),gm.x0+1,top+r*cellH+6,7,false,C.grey);
+   for(let c=0;c<7;c++){const x=left+c*cellW,yy=top+r*cellH,d=r*7+c-start+1;
+    cv.rect(x,yy,cellW,cellH,.45,c===6?C.red:C.grey);
+    if(o.grid)for(let gx=x+3.7/sx;gx<x+cellW;gx+=3.7/sx)cv.line(gx,yy,gx,yy+cellH,.15,C.light);
+    if(d>=1&&d<=days){cv.txt(String(d),x+2,yy+6,11,true,c===6?C.red:C.ink);
+     const mNote=cousinNoteFor(o,new Date(Date.UTC(y,m,d)));if(mNote)cv.multi(mNote,x+2,yy+11,7,3.5,cellW-3,false,C.ink,1)}}} 
+  const freeY=top+6*cellH+8;
+  cv.txt('FREE SPACE',gm.x0,freeY,9,true,C.grey);
+  cv.multi(o.memo,gm.x0,freeY+6,11,5.6,96,false,C.ink,4);
+  cv.multi(o.footer,gm.x0,bh-6-(gm.yOff>0?gm.yOff:0),9,5,78,false,C.ink,1);
+  cv.txt((o.sizeLabel||'A5')+' MONTHLY',gm.x1,bh-5-(gm.yOff>0?gm.yOff:0),8,false,C.grey,'end');
+ }else{const x0=gm.x0,x1=gm.x1,wd=WD[dt.getUTCDay()],isSun=dt.getUTCDay()===0;
+  if(o.tab)svgMonthTab(cv,dt,true,sx,bw,bh,sy);
+  cv.line(x0,39,x1,39,.9);
+  const tRow=todoRowBase(W,H);
+  if(o.todoOn)for(let i=0;i<3;i++){const y=landscape?39+i*tRow+(tRow-3.6)/2:42+i*5.7;cv.rect(x0,y,3.6,3.6,.6,C.grey,'none',true);cv.line(x0+6,landscape?39+(i+1)*tRow:y+4.4,x1,landscape?39+(i+1)*tRow:y+4.4,.3,C.light)}
+  const top=dailyGridTop(W,H,o.todoOn),bottom=bh-14-(gm.yOff>0?gm.yOff:0),gridX=x0+24;
+  if(o.grid){for(let x=gridX;x<=x1+.01;x+=3.7/sx)cv.line(x,top,x,bottom,.25,C.light);
+   for(let y=top;y<=bottom+.01;y+=3.7/sy)cv.line(gridX,y,x1,y,.25,C.light)}
+  if(o.timeline){const step=(bottom-top)/24;
+   for(let h=0;h<=24;h++){const y=top+h*step;
+    if(h%3===0)cv.txt(String(h),x0,y+1.2,7,false,C.grey);
+    cv.circle(x0+15,y,.55,C.grey,C.grey);
+    if(h<24)cv.line(x0+17.5,y+step/2,x0+20.5,y+step/2,.35,C.grey)}
+   cv.line(x0+21,top,x0+21,bottom,.35,C.light)}
+  cv.txt(String(dt.getUTCFullYear())+'  '+MO[dt.getUTCMonth()],x0,13,10,false,C.grey);
+  cv.txt('W'+pad(isoWeek(dt))+'   DAY '+pad(dayOfYear(dt),3)+' / 365',x1,13,10,false,C.grey,'end');
+  cv.txt(pad(dt.getUTCMonth()+1)+' / '+pad(dt.getUTCDate()),x0,29,32,true,isSun?C.red:C.ink);
+  cv.txt(wd,x0+47,29,19,true,isSun?C.red:C.ink);
+  cv.multi(o.title,x1-62,21,13,7,62,true,C.ink,1);
+  if(o.moon)svgMoon(cv,x0+3.5,35,dt);
+  cv.txt('DAY '+dayOfYear(dt)+' OF YEAR',x0+24,36,8,false,C.grey);
+  if(o.todoOn)o.todos.forEach((t,i)=>cv.multi(t,x0+6,landscape?39+(i+1)*tRow-1.3:45.2+i*5.7,11,tRow,92,false,C.ink,1));
+  const dNote=cousinNoteFor(o,dt);if(dNote)cv.multi(dNote,x0,landscape&&o.todoOn?top-1.2:58.5,10,4.5,x1-x0-4,false,C.ink,1);
+  cv.multi(o.memo,gridX+2,top+4,11,5.6,Math.max(40,x1-gridX-4),false,C.ink,landscape?10:18);
+  if(o.miniCal)svgMiniCalendar(cv,x1-36,bh-46-(gm.yOff>0?gm.yOff:0),dt,dt.getUTCDate());
+  cv.multi(o.footer,x0,bh-6-(gm.yOff>0?gm.yOff:0),9,5,78,false,C.ink,1);
+  cv.txt('1',x1,bh-5-(gm.yOff>0?gm.yOff:0),9,false,C.grey,'end')}
+ const tr=`<g transform="scale(${svgN(sx)} ${svgN(sy)})">`;
+ return{svg:svgDocument(W,H,tr+cv.grid()+'</g>',tr+cv.text()+'</g>',(o.sizeLabel||'')+' planner template '+o.type+' '+W+'x'+H+'mm - Grid Text'),o,W,H}}
+function buildPlannerSvg(){const mt=plannerMeta();
+ if(mt.style==='cousin'){const o={...mt.cousin,type:'daily'};const r=buildCousinSvg(o);
+  return{svg:r.svg,mt,W:r.W,H:r.H,label:(r.o.sizeLabel||'')+' 一日一頁'}}
+ const cv=svgCanvas(),{C}=cv,W=mt.W,H=mt.H,dt=mt.start,g=pageMargins(W,1),x0=g.x0,x1=g.x1;cv.setDy(g.yOff);
+ const wd=WD[dt.getUTCDay()],isSun=dt.getUTCDay()===0,red=C.ink;
+ cv.txt(String(dt.getUTCFullYear()),x0,14,11,false,C.grey);
+ cv.txt('W'+pad(isoWeek(dt))+'  DAY 001 / '+mt.days,x1,14,11,false,C.grey,'end');
+ cv.txt(pad(dt.getUTCMonth()+1)+' / '+pad(dt.getUTCDate()),x0,30,34,true,isSun?red:C.ink);
+ cv.txt(wd,x1,30,20,true,isSun?red:C.ink,'end');
+ cv.txt(MO[dt.getUTCMonth()]+(dt.getUTCDate()===1?'  -  NEW MONTH':''),x0,38,11,true,C.grey);
+ cv.line(x0,41,x1,41,.9);
+ const top=48,bottom=H-14-(g.yOff>0?g.yOff:0);
+ if(mt.style==='lines'){for(let y=top;y<=bottom;y+=7)cv.line(x0,y,x1,y,.35,C.light)}
+ else if(mt.style==='grid'){for(let y=top;y<=bottom;y+=5)cv.line(x0,y,x1,y,.25,C.light);
+  for(let x=x0;x<=x1;x+=5)cv.line(x,top-5,x,bottom,.25,C.light)}
+ else if(mt.style==='dots'){for(let y=top;y<=bottom;y+=5)for(let x=x0;x<=x1;x+=5)cv.circle(x,y,.25,C.grey,C.grey)}
+ cv.txt('1',x1,H-7-(g.yOff>0?g.yOff:0),9,false,C.grey,'end');
+ return{svg:svgDocument(W,H,cv.grid(),cv.text(),'iPaper planner page - Grid Text'),mt,W,H,label:mt.editionLabel+'第一日頁'}}
+function downloadSvg(name,svg){const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function cousinPreviewSvg(){const o=cousinOpts(),dt=o.date,W=o.W,H=o.H,{bw,bh,landscape}=cousinBase(W,H),sx=W/bw,sy=H/bh;
+ // 預覽與 PDF 同一座標系（直式 148×210／橫式 210×148 基準版面等比縮放、字級 pt→mm 換算），所見即所得；
+ const gmB=pageMargins(bw,1),x0=gmB.x0,x1=gmB.x1,gmP=pageMargins(W,1);
+ const PT=25.4/72,fs=pt=>Math.round(pt*PT*100)/100;
+ const estW=(t,f)=>[...String(t||'')].reduce((a,c)=>a+f*(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(c)?0.98:c===' '?0.3:/[.,:;|/()\-]/.test(c)?0.35:0.55),0);
+ const trunc=(t,maxW,f)=>{t=String(t||'');if(estW(t,f)<=maxW)return t;let r='';for(const c of t){if(estW(r+c+'…',f)>maxW)break;r+=c}return r+'…'};
+ const wrap=(t,widthFor,f,maxLines)=>{const lines=[];for(const para of String(t||'').split('\n')){let line='';
+   for(const c of para){const maxW=typeof widthFor==='function'?widthFor(lines.length):widthFor;
+    if(line&&estW(line+c,f)>maxW){lines.push(line);line=c===' '? '':c;if(lines.length>=maxLines)return lines}else line+=c}
+   lines.push(line);if(lines.length>=maxLines)return lines.slice(0,maxLines)}return lines.slice(0,maxLines)};
+ const S=Math.min(sx,sy),kx=S/sx,ky=S/sy,ctr=(x,y)=>`transform="translate(${x} ${y}) scale(${Math.round(kx*10000)/10000} ${Math.round(ky*10000)/10000}) translate(${-x} ${-y})"`; // 等比不拉伸：外層 scale(sx sy)，字反向補償
+ const T=(t,x,y,f,attrs='')=>`<text x="${Math.round(x*100)/100}" y="${Math.round(y*100)/100}" font-size="${f}" ${ctr(x,y)} ${attrs}>${escHtml(t)}</text>`;
+ const titleHtml=(availRight)=>{let f=fs(13);const avail=Math.min(62,availRight);
+   while(f>3&&estW(o.title,f)>avail)f=Math.round((f-0.2)*100)/100;
+   return T(trunc(o.title,avail,f),x1,21.6,f,'text-anchor="end" font-weight="700"')};
+ const footerHtml=(rightLabel)=>T(trunc(o.footer,Math.min(78,x1-x0-18),fs(9)),x0,bh-5.5,fs(9),'fill="#444"')
+   +T(rightLabel,x1,bh-5,fs(9),'text-anchor="end" fill="#777"');
+ const miniHtml=(mx,my)=>{const y=dt.getUTCFullYear(),m=dt.getUTCMonth(),first=new Date(Date.UTC(y,m,1)),start=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate();let h=`<rect x="${mx-1}" y="${my-1}" width="36.7" height="33.7" fill="#fff" stroke="#ccc" stroke-width=".35"/>`;
+   h+=T(MO[m]+' '+y,mx,my+3,fs(7),'font-weight="700" fill="#666"');
+   ['M','T','W','T','F','S','S'].forEach((t,i)=>{h+=T(t,mx+i*5.1+1,my+6.4,fs(6),`fill="${i===6?'#a33':'#777'}"`)});
+   for(let d=1;d<=days;d++){const idx=start+d-1,cx=mx+(idx%7)*5.1,cy=my+9.2+Math.floor(idx/7)*4.1;
+    if(d===dt.getUTCDate())h+=`<circle cx="${cx+2.55}" cy="${cy-.85}" r="1.95" fill="none" stroke="#a33" stroke-width=".45" ${ctr(cx+2.55,cy-.85)}/>`;
+    h+=T(String(d),cx+2.55,cy,fs(6.5),`text-anchor="middle" fill="${idx%7===6?'#a33':'#222'}"`)}return h};
+ const moonHtml=(mx,my)=>o.moon?`<circle cx="${mx}" cy="${my}" r="3.2" fill="#fff" stroke="#888" stroke-width=".4" ${ctr(mx,my)}/><path d="${moonShadowPath(mx,my,3.2,dt)}" fill="#222" ${ctr(mx,my)}/><circle cx="${mx}" cy="${my}" r="3.2" fill="none" stroke="#888" stroke-width=".4" ${ctr(mx,my)}/>`+T('MOON '+moonAge(dt).toFixed(1),mx+4.5,my+1,fs(6.5),'fill="#777"'):'';
+ const gridDef=o.grid?`<defs><pattern id="cg" width="${3.7/sx}" height="${3.7/sy}" patternUnits="userSpaceOnUse"><path d="M${3.7/sx} 0H0V${3.7/sy}" fill="none" stroke="#d8d8d8" stroke-width=".18"/></pattern></defs>`:'';
+ const tabH=(bh-36)/12,tabOuterRight=bindingState().dir!=='right',tabCx=tabOuterRight?bw-3.6/sx:3.6/sx,tabCy=18+(dt.getUTCMonth()+.5)*tabH;
+ const tab=o.tab?`<circle cx="${tabCx}" cy="${tabCy}" r="${3/S}" fill="#a6a6a6" ${ctr(tabCx,tabCy)}/>`+T(String(dt.getUTCMonth()+1),tabCx,tabCy+fs(10)*.35,fs(10),'text-anchor="middle" font-weight="700" fill="#fff"'):'';
+ let body='';
+ if(o.type==='weekly'){const mon=mondayOf(dt),sun=new Date(mon.getTime()+6*86400000);
+  const fmtD=d=>pad(d.getUTCMonth()+1)+'/'+pad(d.getUTCDate());let cols='',rows='';
+  const top=landscape?62:73,bottom=bh-22,left=x0+10,colW=(x1-left)/7,rowH=(bottom-top)/24;
+  for(let i=0;i<7;i++){const d=new Date(mon.getTime()+i*86400000),x=left+i*colW;
+   cols+=T(WD[d.getUTCDay()],x+1,top-9,fs(8),`font-weight="700" fill="${i===6?'#a33':'#222'}"`)
+     +T(String(d.getUTCDate()),x+1,top-3,fs(11),`font-weight="700" fill="${i===6?'#a33':'#222'}"`)
+     +(cousinNoteFor(o,d)?T(trunc(cousinNoteFor(o,d),colW-2,fs(7)),x+1,top+4,fs(7),'fill="#222"'):'')
+     +`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="#999" stroke-width=".35"/>`}
+  cols+=`<line x1="${x1}" y1="${top}" x2="${x1}" y2="${bottom}" stroke="#999" stroke-width=".35"/>`;
+  for(let h=0;h<=24;h++){const y=top+h*rowH;
+   if(o.timeline&&h%3===0)rows+=T(String((5+h)%24),x0,y+1.2,fs(7),'fill="#777"');
+   rows+=`<line x1="${left}" y1="${y}" x2="${x1}" y2="${y}" stroke="${h%6===0?'#bbb':'#e3e3e3'}" stroke-width="${h%6===0?.35:.2}"/>`}
+  let todoHtml='';
+  if(o.todoOn){todoHtml=T('TODO',x0,bh-14,fs(9),'font-weight="700" fill="#777"');const step=(x1-x0-16)/3;
+   for(let i=0;i<3;i++){todoHtml+=`<rect x="${x0+16+i*step}" y="${bh-17.5}" width="3.6" height="3.6" fill="none" stroke="#888" stroke-width=".4" ${ctr(x0+16+i*step,bh-17.5)}/>`;
+    if(o.todos[i])todoHtml+=T(trunc(o.todos[i],step-6,fs(11)),x0+21+i*step,bh-14.5,fs(11))}}
+  body=T('WEEK  W'+pad(isoWeek(mon)),x0,14,fs(11),'fill="#777"')
+   +T(fmtD(mon)+' - '+fmtD(sun),x0,29,fs(26),'font-weight="800"')
+   +titleHtml(x1-x0-72)+(o.miniCal?miniHtml(x1-36,33):'')+cols+rows+todoHtml
+   +footerHtml((o.sizeLabel||'A5')+' WEEKLY');
+ }else if(o.type==='monthly'){const y=dt.getUTCFullYear(),m=dt.getUTCMonth(),first=new Date(Date.UTC(y,m,1)),start=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate();let cells='';
+  const left=x0+13,top=48,cellW=(x1-left)/7,cellH=landscape?11.5:19;
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((t,i)=>cells+=T(t,left+i*cellW+2,top-3,fs(8),`font-weight="700" fill="${i===6?'#a33':'#222'}"`));
+  for(let r=0;r<6;r++){const rowDate=new Date(Date.UTC(y,m,1-start+r*7));
+   cells+=T('W'+pad(isoWeek(rowDate)),x0+1,top+r*cellH+6,fs(7),'fill="#777"');
+   for(let c=0;c<7;c++){const x=left+c*cellW,yy=top+r*cellH,d=r*7+c-start+1;
+    cells+=`<rect x="${x}" y="${yy}" width="${cellW}" height="${cellH}" fill="${o.grid?'url(#cg)':'none'}" stroke="${c===6?'#a33':'#999'}" stroke-width=".35"/>`
+     +(d>=1&&d<=days?T(String(d),x+2,yy+6,fs(11),`font-weight="700" fill="${c===6?'#a33':'#222'}"`)+(cousinNoteFor(o,new Date(Date.UTC(y,m,d)))?T(trunc(cousinNoteFor(o,new Date(Date.UTC(y,m,d))),cellW-3,fs(7)),x+2,yy+11,fs(7),'fill="#222"'):''):'')}}
+  const freeY=top+6*cellH+8;
+  const memo=wrap(o.memo,Math.min(140,x1-x0-2),fs(11),landscape?2:4).map((ln,i)=>T(ln,x0,freeY+5.9+i*5.6,fs(11))).join('');
+  body=T(String(y),x0,14,fs(11),'fill="#777"')
+   +T(pad(m+1)+'  '+MO[m],x0,31,fs(34),'font-weight="800"')
+   +titleHtml(x1-x0-58)+moonHtml(x0+4,39)+cells
+   +T('FREE SPACE',x0,freeY,fs(9),'font-weight="700" fill="#777"')+memo
+   +footerHtml((o.sizeLabel||'A5')+' MONTHLY');
+ }else{let timeline='',todos='';
+  const top=dailyGridTop(W,H,o.todoOn),bottom=bh-14,gridX=x0+24;
+  if(o.timeline){const step=(bottom-top)/24;
+   for(let h=0;h<=24;h++){const y=top+h*step;
+    if(h%3===0)timeline+=T(String(h),x0,y+1.2,fs(7),'fill="#777"');
+    timeline+=`<circle cx="${x0+15}" cy="${y}" r=".55" fill="#888" ${ctr(x0+15,y)}/>`;
+    if(h<24)timeline+=`<line x1="${x0+17.5}" y1="${y+step/2}" x2="${x0+20.5}" y2="${y+step/2}" stroke="#888" stroke-width=".3"/>`}
+   timeline+=`<line x1="${x0+21}" y1="${top}" x2="${x0+21}" y2="${bottom}" stroke="#ddd" stroke-width=".35"/>`}
+  const tRow=todoRowBase(W,H);
+  if(o.todoOn)for(let i=0;i<3;i++){const y=landscape?39+i*tRow+(tRow-3.6)/2:42+i*5.7,ly=landscape?39+(i+1)*tRow:y+4.4;
+   todos+=`<rect x="${x0}" y="${y}" width="3.6" height="3.6" fill="none" stroke="#888" stroke-width=".4" ${ctr(x0,y)}/>`
+     +`<line x1="${x0+6}" y1="${ly}" x2="${x1}" y2="${ly}" stroke="#e3e3e3" stroke-width=".3"/>`
+     +(o.todos[i]?T(trunc(o.todos[i],x1-x0-7,fs(11)),x0+6,landscape?ly-1.3:y+3.4,fs(11)):'')}
+  const memoX=gridX+2,miniX=x1-36;
+  const memo=wrap(o.memo,i=>{const baseY=top+5.9+i*5.6;return Math.min(150,(o.miniCal&&baseY>bh-52?miniX-2:x1-1)-memoX)},fs(11),landscape?10:18)
+   .map((ln,i)=>T(ln,memoX,top+5.9+i*5.6,fs(11))).join('');
+  const isSun=dt.getUTCDay()===0;
+  body=T(dt.getUTCFullYear()+'  '+MO[dt.getUTCMonth()],x0,13,fs(10),'fill="#777"')
+   +T('W'+pad(isoWeek(dt))+'   DAY '+pad(dayOfYear(dt),3)+' / 365',x1,13,fs(10),'text-anchor="end" fill="#777"')
+   +T(pad(dt.getUTCMonth()+1)+' / '+pad(dt.getUTCDate()),x0,29,fs(32),`font-weight="800" fill="${isSun?'#a33':'#222'}"`)
+   +T(WD[dt.getUTCDay()],x0+47,29,fs(19),`font-weight="800" fill="${isSun?'#a33':'#222'}"`)
+   +titleHtml(x1-x0-62)+moonHtml(x0+3.5,35)
+   +T('DAY '+dayOfYear(dt)+' OF YEAR',x0+24,36,fs(8),'fill="#777"')
+   +`<line x1="${x0}" y1="39" x2="${x1}" y2="39" stroke="#222" stroke-width=".6"/>`+todos
+   +(cousinNoteFor(o,dt)?T(trunc(cousinNoteFor(o,dt),x1-x0-4,fs(10)),x0,landscape&&o.todoOn?top-1.2:58.5,fs(10),'fill="#222"'):'')
+   +(o.grid?`<rect x="${gridX}" y="${top}" width="${x1-gridX}" height="${bottom-top}" fill="url(#cg)"/>`:'')
+   +timeline+memo+(o.miniCal?miniHtml(miniX,bh-46):'')+footerHtml('1');
+ }
+ const bl=bleedState(),ann=12,dirLabel={left:'左翻',right:'右翻',top:'上翻',none:'無裝訂'}[gmP.dir]||gmP.dir;
+ const spineW=gmB.dir==='left'?x0*sx:gmB.dir==='right'?W-x1*sx:0;
+ const spine=gmB.dir==='left'?`<rect x="0" y="0" width="${spineW}" height="${H}" fill="rgba(180,150,90,.16)"/>`
+  :gmB.dir==='right'?`<rect x="${x1*sx}" y="0" width="${spineW}" height="${H}" fill="rgba(180,150,90,.16)"/>`
+  :gmB.dir==='top'?`<rect x="0" y="0" width="${W}" height="${Math.max(0,(10+gmB.yOff)*sy)}" fill="rgba(180,150,90,.16)"/>`:'';
+ const ann1=`${landscape?'橫式 Landscape':'直式 Portrait'}・出血 ${bl}mm・成品 ${W}×${H}・PDF ${Math.round((W+2*bl)*10)/10}×${Math.round((H+2*bl)*10)/10}mm`;
+ const ann2=`裝訂邊 ${gmP.inner}mm（${dirLabel}，米色區）・版心寬 ${Math.round(gmP.contentW*10)/10}mm・紅虛線＝成品裁切框`;
+ $('cousinPreview').innerHTML=`<svg viewBox="${-bl} ${-bl-ann} ${W+2*bl} ${H+2*bl+ann}" role="img" aria-label="${o.sizeLabel} template preview ${W} by ${H} mm plus ${bl} mm bleed">`
+  +`<rect x="${-bl}" y="${-bl-ann}" width="${W+2*bl}" height="${H+2*bl+ann}" fill="#faf8f3"/>`
+  +`<text x="${-bl}" y="${-bl-ann+4.6}" font-size="3.4" font-weight="700" fill="#a33">${ann1}</text>`
+  +`<text x="${-bl}" y="${-bl-ann+9.6}" font-size="3.4" fill="#7a5b2e">${ann2}</text>`
+  +`<rect x="${-bl}" y="${-bl}" width="${W+2*bl}" height="${H+2*bl}" fill="#fff" stroke="#e5b4b4" stroke-width=".4"/>`
+  +gridDef+spine+`<g transform="scale(${sx} ${sy})">${tab}${body}</g>`
+  +`<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#a33" stroke-dasharray="3 2" stroke-width=".55"/></svg>`}
+['cousinType','cousinDate','cousinTitle','cousinTodos','cousinMemo','cousinFooter','cousinGrid','cousinTimeline','cousinTodoOn','cousinMiniCal','cousinMoon','cousinTab']
+.forEach(id=>$(id).addEventListener('input',cousinPreviewSvg));
+$('cousinDownload').onclick=()=>runPdfWorker('cousin');
+$('cousinSvg').onclick=()=>{try{const{svg,o,W,H}=buildCousinSvg();
+ downloadSvg('planner-'+Math.round(W)+'x'+Math.round(H)+(W>H?'-landscape':'')+'-'+o.type+'-'+yearNoteKey(o.date)+'-template-illustrator.svg',svg);
+ $('result').textContent=o.sizeLabel+' 模板 SVG 完成：'+W+' × '+H+' mm，Grid／Text 圖層，文字是 Illustrator 可編輯活字（標題／待辦／備忘／頁尾中文也是活字，不是圖片）。印刷 PDF 不受影響、照原樣輸出。';
+ }catch(err){$('result').innerHTML='<span class="warn">失敗：'+err.message+'</span>'}};
+$('plannerSvg').onclick=()=>{try{const{svg,mt,W,H,label}=buildPlannerSvg();
+ downloadSvg(plannerName(mt,'-illustrator').replace(/\.pdf$/,'.svg'),svg);
+ $('result').textContent='手帳 SVG 完成（'+label+'）：'+W+' × '+H+' mm，Grid／Text 圖層，文字可編輯。整本輸出用單頁順序 PDF，SVG 是給 Illustrator 改版面／字型用。';
+ }catch(err){$('result').innerHTML='<span class="warn">失敗：'+err.message+'</span>'}};
+$('cousinApply').onclick=()=>{const ed=$('plannerEdition').value,st=setupState();
+ $('plannerStyle').value='cousin';$('cousinType').value='daily';renderSetupCards();if(ed!=='day')renderYearCheck();else cousinPreviewSvg();
+ $('result').textContent='已套用到'+EDITION_LABEL[ed]+'手帳（保留檢查表與選取日期 '+$('cousinDate').value+'）：'+sizeLabel(st)+' '+st.trimWidthMm+' × '+st.trimHeightMm+' mm、一日一頁、3.7mm 方格＋24h 時間軸＋待辦＋小月曆＋該日生日／備註。按「下載手帳 PDF（單頁順序）」輸出。';
+ $('plannerDownload').scrollIntoView({behavior:'smooth',block:'center'})};
+// ---- 365-day planner ----
+const WD=['SUN','MON','TUE','WED','THU','FRI','SAT'],MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const EDITION_LABEL={year:'年版',month:'月版',week:'週版',day:'日版'};
+function parseYearNotes(raw){try{const o=typeof raw==='string'?JSON.parse(raw||'{}'):(raw||{});const out={};
+ for(const k of Object.keys(o)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const v=o[k]||{};
+  const note=String(typeof v==='string'?v:(v.note||'')).trim().slice(0,30);
+  if(note||v.checked)out[k]={note,checked:!!v.checked}}return out}catch(e){return{}}}
+const yearNoteKey=dt=>dt.getUTCFullYear()+'-'+pad(dt.getUTCMonth()+1)+'-'+pad(dt.getUTCDate());
+function plannerMeta(){const edition=$('plannerEdition')?.value||'day';
+ let startStr=$('plannerStart').value||(($('plannerYear').value||2027)+'-01-01');
+ let[y,m,d]=startStr.split('-').map(Number);
+ let days=Math.min(732,Math.max(1,+$('plannerDays').value||365));
+ if(edition==='year'){m=1;d=1;days=((y%4===0&&y%100!==0)||y%400===0)?366:365}
+ else if(edition==='month'){d=1;days=new Date(Date.UTC(y,m,0)).getUTCDate()}
+ let start=new Date(Date.UTC(y,m-1,d));
+ if(edition==='week'){start=mondayOf(start);days=7;y=start.getUTCFullYear()}
+ return{edition,editionLabel:EDITION_LABEL[edition],year:y,start,days,
+ W:clampTrim($('plannerW').value),H:clampTrim($('plannerH').value),presetId:setupState().presetId,
+ style:$('plannerStyle').value,bleed:bleedState(),binding:bindingState(edition==='year'?days+13:(edition==='month'||edition==='week')?days+1:days),cousin:(typeof cousinOpts==='function'?cousinOpts():null),yearNotes:parseYearNotes(document.getElementById('yearNotesData')?.value)}}
+function isoWeek(date){const d=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()));
+ const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);
+ const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));
+ return Math.ceil((((d-y0)/86400000)+1)/7)}
+async function buildPlannerPdf(){const mt=plannerMeta(),doc=await PDFDocument.create();
+ const needTC=mt.style==='cousin'||Object.values(mt.yearNotes||{}).some(v=>hasCJK(v.note));
+ const plannerFonts=await embedPlannerFonts(doc,needTC),font=plannerFonts.font,bold=plannerFonts.bold;
+ const cousinFontSet=plannerFonts,cousinAssetSet=mt.style==='cousin'?await cousinAssets(doc,mt.cousin,false):null;
+ const W=mt.W,H=mt.H,bl=mt.bleed??bleedState(),pw=mm2pt(W+2*bl),ph=mm2pt(H+2*bl),ink=K100(),grey=K100(),light=Kshade(.30); // 文字 K100、5mm 方格 K30
+ const totalEst=mt.edition==='year'?mt.days+13:(mt.edition==='month'||mt.edition==='week')?mt.days+1:mt.days;
+ const end=new Date(mt.start.getTime()+(mt.days-1)*86400000);
+ const fmt=dt=>dt.getUTCFullYear()+'-'+pad(dt.getUTCMonth()+1)+'-'+pad(dt.getUTCDate());
+ let pageNo=0;
+ const newPage=()=>{pageNo++;const p=doc.addPage([pw,ph]);setFullBoxes(p);
+  const odd=pageNo%2===1,g=pageMargins(W,pageNo,totalEst),x0=g.x0,x1=g.x1,yOff=g.yOff;
+  return{p,odd,x0,x1,yOff,bottom:H-14+(yOff<0?yOff:0),
+   txt:(t,x,yTop,size,f=font,c=ink)=>p.drawText(t,{x:mm2pt(x+bl),y:ph-mm2pt(yTop+yOff+bl),size,font:f,color:c}),
+   txtR:(t,xRight,yTop,size,f=font,c=ink)=>p.drawText(t,{x:mm2pt(xRight+bl)-f.widthOfTextAtSize(t,size),y:ph-mm2pt(yTop+yOff+bl),size,font:f,color:c}),
+   line:(x1,y1,x2,y2,t=.5,c=ink)=>p.drawLine({start:{x:mm2pt(x1+bl),y:ph-mm2pt(y1+yOff+bl)},end:{x:mm2pt(x2+bl),y:ph-mm2pt(y2+yOff+bl)},thickness:t,color:c})}};
+ const body=(pg,top)=>{const{x0,x1}=pg;top+=pg.yOff||0;const bottom=pg.bottom;
+  if(mt.style==='lines'){for(let y=top;y<=bottom;y+=7)pg.line(x0,y,x1,y,.35,light)}
+  else if(mt.style==='grid'){for(let y=top;y<=bottom;y+=5)pg.line(x0,y,x1,y,.25,light);
+   for(let x=x0;x<=x1;x+=5)pg.line(x,top-5,x,bottom,.25,light)}
+  else if(mt.style==='dots'){for(let y=top;y<=bottom;y+=5)for(let x=x0;x<=x1;x+=5)
+   pg.p.drawCircle({x:mm2pt(x+bl),y:ph-mm2pt(y+bl),size:.7,color:grey})}};
+ // 母版複用：底格只建立 1 份，365 頁共用
+ let bodyEmb=null;
+ if(mt.style!=='cousin'&&mt.style!=='blank'){const tdoc=await PDFDocument.create();
+  for(const pn of[1,2]){const tp=tdoc.addPage([pw,ph]);
+   const tg=pageMargins(W,pn,totalEst),tx0=tg.x0,tx1=tg.x1,yOff=tg.yOff,bottom=H-14+(yOff<0?yOff:0),top=48+yOff;
+   const tline=(x1,y1,x2,y2,t,c)=>tp.drawLine({start:{x:mm2pt(x1+bl),y:ph-mm2pt(y1+bl)},end:{x:mm2pt(x2+bl),y:ph-mm2pt(y2+bl)},thickness:t,color:c});
+   if(mt.style==='lines'){for(let y=top;y<=bottom;y+=7)tline(tx0,y,tx1,y,.35,light)}
+   else if(mt.style==='grid'){for(let y=top;y<=bottom;y+=5)tline(tx0,y,tx1,y,.25,light);
+    for(let x=tx0;x<=tx1;x+=5)tline(x,top-5,x,bottom,.25,light)}
+   else if(mt.style==='dots'){for(let y=top;y<=bottom;y+=5)for(let x=tx0;x<=tx1;x+=5)
+    tp.drawCircle({x:mm2pt(x+bl),y:ph-mm2pt(y+bl),size:.7,color:grey})}}
+  const embs=await doc.embedPdf(await tdoc.save({useObjectStreams:true}),[0,1]);
+  bodyEmb={odd:embs[0],even:embs[1]}}
+ const cousinEmb=mt.style==='cousin'?await cousinStaticTemplates(doc,cousinFontSet,mt.cousin,W,H,totalEst):null;
+ const redInk=ink,noteFont=needTC?plannerFonts.tc:font;
+ const fitNote=(t,maxMm,size)=>{let out=String(t||'');const maxPt=mm2pt(maxMm);
+  while(out&&noteFont.widthOfTextAtSize(out,size)>maxPt)out=out.slice(0,-1);return out};
+ const drawMonthlyPage=(yy,mm0)=>{const pg=newPage(),first=new Date(Date.UTC(yy,mm0,1));
+  const startDow=(first.getUTCDay()+6)%7,dim=new Date(Date.UTC(yy,mm0+1,0)).getUTCDate();
+  pg.txt(String(yy),pg.x0,14,11,font,grey);
+  pg.txtR('MONTHLY',pg.x1,14,10,font,grey);
+  pg.txt(pad(mm0+1)+'  '+MO[mm0],pg.x0,30,30,bold);
+  const left=pg.x0,cellW=(pg.x1-left)/7,top=40,cellH=Math.max(12,(H-58)/6);
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((t,i)=>pg.txt(t,left+i*cellW+1,top-3,Math.min(8,cellW*.42),bold,i===6?redInk:ink));
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){const x=left+c*cellW,y=top+r*cellH,dd=r*7+c-startDow+1;
+   pg.p.drawRectangle({x:mm2pt(x+bl),y:ph-mm2pt(y+cellH+bl),width:mm2pt(cellW),height:mm2pt(cellH),borderWidth:.45,borderColor:c===6?redInk:grey});
+   if(dd>=1&&dd<=dim){pg.txt(String(dd),x+1.5,y+6,11,bold,c===6?redInk:ink);
+    const nt=(mt.yearNotes||{})[yearNoteKey(new Date(Date.UTC(yy,mm0,dd)))]?.note;
+    if(nt&&cellH>=13)pg.txt(fitNote(nt,cellW-2,Math.min(7.5,cellW*.5)),x+1.2,y+cellH-2.2,Math.min(7.5,cellW*.5),noteFont,ink)}}
+  const freeY=top+6*cellH+8;
+  if(freeY<H-16){pg.txt('FREE SPACE',pg.x0,freeY,9,bold,grey);
+   for(let y=freeY+6;y<=H-14;y+=7)pg.line(pg.x0,y,pg.x1,y,.35,light)}
+  pg.txtR(String(pageNo),pg.x1,H-7-(pg.yOff>0?pg.yOff:0),9,font,grey)};
+ const drawWeeklyPage=(mon)=>{const pg=newPage(),sun=new Date(mon.getTime()+6*86400000);
+  pg.txt(String(mon.getUTCFullYear()),pg.x0,14,11,font,grey);
+  pg.txtR('WEEKLY  W'+pad(isoWeek(mon)),pg.x1,14,10,font,grey);
+  pg.txt(pad(mon.getUTCMonth()+1)+'/'+pad(mon.getUTCDate())+' - '+pad(sun.getUTCMonth()+1)+'/'+pad(sun.getUTCDate()),pg.x0,30,24,bold);
+  const left=pg.x0,cellW=(pg.x1-left)/7,top=40,cellH=Math.max(28,H-78);
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((t,i)=>pg.txt(t,left+i*cellW+1,top-3,Math.min(8,cellW*.42),bold,i===6?redInk:ink));
+  for(let i=0;i<7;i++){const dt=new Date(mon.getTime()+i*86400000),x=left+i*cellW;
+   pg.p.drawRectangle({x:mm2pt(x+bl),y:ph-mm2pt(top+cellH+bl),width:mm2pt(cellW),height:mm2pt(cellH),borderWidth:.45,borderColor:i===6?redInk:grey});
+   pg.txt(String(dt.getUTCDate()),x+1.5,top+7,13,bold,i===6?redInk:ink);
+   const nt=(mt.yearNotes||{})[yearNoteKey(dt)]?.note;
+   if(nt)pg.txt(fitNote(nt,cellW-2,Math.min(7.5,cellW*.5)),x+1.2,top+13,Math.min(7.5,cellW*.5),noteFont,ink);
+   for(let y=top+20;y<=top+cellH-4;y+=7)pg.line(x+1.5,y,x+cellW-1.5,y,.3,light)}
+  pg.txtR(String(pageNo),pg.x1,H-7-(pg.yOff>0?pg.yOff:0),9,font,grey)};
+ const drawYearPage=(yy)=>{const pg=newPage();
+  pg.txt(String(yy),pg.x0,24,34,bold);
+  pg.txtR('YEAR',pg.x1,24,16,bold,grey);
+  pg.line(pg.x0,29,pg.x1,29,.9);
+  const cols=W>H?4:3,rows=W>H?3:4,gapX=4,gapY=5,top=35; // 橫式年曆 4欄×3列不重疊
+  const cellW=(pg.x1-pg.x0-gapX*(cols-1))/cols,cellH=(H-top-12-gapY*(rows-1))/rows;
+  for(let mm0=0;mm0<12;mm0++){const col=mm0%cols,row=Math.floor(mm0/cols);
+   const x=pg.x0+col*(cellW+gapX),y=top+row*(cellH+gapY);
+   const first=new Date(Date.UTC(yy,mm0,1)),startDow=(first.getUTCDay()+6)%7,dim=new Date(Date.UTC(yy,mm0+1,0)).getUTCDate();
+   pg.txt(pad(mm0+1)+' '+MO[mm0],x,y+4,9,bold);
+   const cw=cellW/7,ch=Math.max(3.4,(cellH-9)/6);
+   ['M','T','W','T','F','S','S'].forEach((t,i)=>pg.txt(t,x+i*cw+.4,y+8,5,font,i===6?redInk:grey));
+   for(let dd=1;dd<=dim;dd++){const idx=startDow+dd-1,c=idx%7,r=Math.floor(idx/7);
+    pg.txt(String(dd),x+c*cw+(dd<10?.7:0),y+8+(r+1)*ch,5.2,font,c===6?redInk:ink);
+    if((mt.yearNotes||{})[yearNoteKey(new Date(Date.UTC(yy,mm0,dd)))]?.note)
+     pg.p.drawCircle({x:mm2pt(x+c*cw+cw/2+bl),y:ph-mm2pt(y+8+(r+1)*ch+1.1+pg.yOff+bl),size:1.1,color:ink})}}
+  pg.txtR(String(pageNo),pg.x1,H-7-(pg.yOff>0?pg.yOff:0),9,font,grey)};
+ let extraPages=0;
+ if(mt.edition==='year'){drawYearPage(mt.year);extraPages++;
+  for(let mm0=0;mm0<12;mm0++){drawMonthlyPage(mt.year,mm0);extraPages++}}
+ else if(mt.edition==='month'){drawMonthlyPage(mt.start.getUTCFullYear(),mt.start.getUTCMonth());extraPages++}
+ else if(mt.edition==='week'){drawWeeklyPage(mt.start);extraPages++}
+ const __totalPages=extraPages+mt.days;if(typeof __onProgress==='function')__onProgress(extraPages,__totalPages);
+ for(let i=0;i<mt.days;i++){if(i%20===0&&typeof __onProgress==='function')__onProgress(extraPages+i,__totalPages);const dt=new Date(mt.start.getTime()+i*86400000);
+  if(mt.style==='cousin'){pageNo++;const p=doc.addPage([pw,ph]);setFullBoxes(p);
+   drawCousinDaily(p,cousinFontSet,cousinAssetSet,mt.cousin,dt,pageNo,i,mt.days,W,H,cousinEmb);
+   continue}
+  const pg=newPage();
+  const wd=WD[dt.getUTCDay()],isSun=dt.getUTCDay()===0;
+  pg.txt(String(dt.getUTCFullYear()),pg.x0,14,11,font,grey);
+  pg.txtR('W'+pad(isoWeek(dt))+'  DAY '+pad(i+1,3)+' / '+mt.days,pg.x1,14,11,font,grey);
+  pg.txt(pad(dt.getUTCMonth()+1)+' / '+pad(dt.getUTCDate()),pg.x0,30,34,bold,ink);
+  pg.txtR(wd,pg.x1,30,20,bold,ink);
+  pg.txt(MO[dt.getUTCMonth()]+(dt.getUTCDate()===1?'  -  NEW MONTH':''),pg.x0,38,11,bold,grey);
+  pg.line(pg.x0,41,pg.x1,41,.9);
+  const dnt=(mt.yearNotes||{})[yearNoteKey(dt)]?.note;
+  if(dnt)pg.txt(fitNote(dnt,pg.x1-pg.x0,11),pg.x0,46.5,11,noteFont,ink);
+  if(bodyEmb)pg.p.drawPage(pg.odd?bodyEmb.odd:bodyEmb.even,{x:0,y:0,width:pw,height:ph});
+  else body(pg,48);
+  pg.txtR(String(pageNo),pg.x1,H-7-(pg.yOff>0?pg.yOff:0),9,font,grey)}
+ const notes=0;
+ if(typeof __onProgress==='function')__onProgress(__totalPages,__totalPages);
+ doc.setTitle(mt.year+' '+mt.editionLabel+' planner '+mt.days+' days');doc.setProducer('iPaper Planner Software (pdf-lib)');
+ const bytes=await doc.save({useObjectStreams:true});
+ return{bytes,mt,totalPages:pageNo,notes,extraPages,startStr:fmt(mt.start),endStr:fmt(end)}}
+function plannerName(mt,suffix){return 'ipaper-planner-'+mt.edition+'-'+mt.year+'-'+mt.days+'days-'+Math.round(mt.W)+'x'+Math.round(mt.H)+(mt.W>mt.H?'-landscape':'')+suffix+'.pdf'}
+function setEdition(ed){$('plannerEdition').value=ed;
+ document.querySelectorAll('.editionBtn').forEach(b=>b.classList.toggle('active',b.dataset.edition===ed));
+ const y=+$('plannerYear').value||2027,ds=$('plannerStart').value||(y+'-01-01'),[yy,mm0]=ds.split('-').map(Number);
+ if(ed==='year'){$('plannerStart').value=yy+'-01-01';$('plannerDays').value=((yy%4===0&&yy%100!==0)||yy%400===0)?366:365;
+  $('editionInfo').textContent='年版：'+yy+' 整年一本，年曆總覽 1 頁＋12 個月曆頁＋'+$('plannerDays').value+' 天日頁。改年份會自動跳該年 1 月 1 日。'}
+ else if(ed==='month'){$('plannerStart').value=yy+'-'+pad(mm0)+'-01';$('plannerDays').value=new Date(Date.UTC(yy,mm0,0)).getUTCDate();
+  $('editionInfo').textContent='月版：'+yy+' 年 '+mm0+' 月一本，月曆 1 頁＋該月 '+$('plannerDays').value+' 天日頁。起始日選哪個月就做哪個月。下方檢查表顯示該月一排，可打勾、填生日。'}
+ else if(ed==='week'){const mon=mondayOf(new Date(Date.UTC(yy,mm0-1,+$('plannerStart').value.split('-')[2]||1)));
+  $('plannerStart').value=yearNoteKey(mon);$('plannerYear').value=mon.getUTCFullYear();$('plannerDays').value=7;
+  const sun=new Date(mon.getTime()+6*86400000);
+  $('editionInfo').textContent='週版：'+yearNoteKey(mon)+'（週一）至 '+yearNoteKey(sun)+'（週日）一週一本，週曆 1 頁＋7 天日頁。起始日選哪一天就做那一週。下方檢查表顯示該週 7 格，可打勾、填生日。'}
+ else{$('editionInfo').textContent='日版：'+($('plannerDays').value||365)+' 天一日一頁照日期排（天數可改，閏年填 366）。'}
+ const ycb=$('yearCheckBox');if(ycb)ycb.style.display=(ed==='year'||ed==='month'||ed==='week')?'block':'none';
+ if((ed==='year'||ed==='month'||ed==='week')&&typeof renderYearCheck==='function')renderYearCheck()}
+document.querySelectorAll('.editionBtn').forEach(b=>b.onclick=()=>setEdition(b.dataset.edition));
+$('plannerYear').addEventListener('change',()=>{const y=+$('plannerYear').value,ed=$('plannerEdition').value;if(y&&(ed==='month'||ed==='week')){$('plannerStart').value=y+($('plannerStart').value||'-01-01').slice(4)}else if(y)$('plannerStart').value=y+'-01-01';setEdition(ed)});
+$('plannerStart').addEventListener('change',()=>{const y=($('plannerStart').value||'').slice(0,4);if(y)$('plannerYear').value=y;setEdition($('plannerEdition').value)});
+$('plannerSize').addEventListener('change',()=>{if($('plannerSize').value!=='custom'){
+ const[w,h]=$('plannerSize').value.split('x');selectedSizeId=(SIZE_PRESETS.find(p=>(p.widthMm==w&&p.heightMm==h)||(p.heightMm==w&&p.widthMm==h))||{}).id||'custom';
+ $('plannerW').value=w;$('plannerH').value=h;$('setupW').value=w;$('setupH').value=h;renderSetupCards()}
+ else{selectedSizeId='custom';renderSetupCards();$('setupW').focus();$('setupW').select()}});
+['setupW','setupH'].forEach(id=>$(id).addEventListener('change',()=>{syncSetup()}));
+['setupW','setupH'].forEach(id=>$(id).addEventListener('input',()=>{ // 自訂即時變形預覽（不先夾值，打字中不跳）
+ selectedSizeId='custom';$('plannerSize').value='custom';
+ const w=+$('setupW').value,h=+$('setupH').value;
+ if(w>=50&&w<=300)$('plannerW').value=w;if(h>=50&&h<=300)$('plannerH').value=h;renderSetupCards()}));
+['plannerW','plannerH'].forEach(id=>$(id).addEventListener('input',()=>{selectedSizeId='custom';$('plannerSize').value='custom';const w=+$('plannerW').value,h=+$('plannerH').value;if(w>=50&&w<=300)$('setupW').value=w;if(h>=50&&h<=300)$('setupH').value=h;renderSetupCards()}));
+['plannerW','plannerH'].forEach(id=>$(id).addEventListener('change',()=>{selectedSizeId='custom';$('plannerSize').value='custom';$('setupW').value=$('plannerW').value;$('setupH').value=$('plannerH').value;syncSetup()}));
+$('plannerDownload').onclick=()=>runPdfWorker('planner');
+
+// ===== Web Worker 非同步產出 PDF：進度回報、Transferable 零複製、錯誤解鎖 =====
+let pdfWorker=null,pdfWorkerBusy=false;
+const PDF_CONFIG_IDS=['plannerW','plannerH','plannerSize','plannerEdition','plannerStart','plannerYear','plannerDays','plannerStyle','fontTC','fontLatin','cousinType','cousinDate','cousinTitle','cousinTodos','cousinMemo','cousinFooter','bindingDir','bindingGutter','bleedMm','yearNotesData'];
+const PDF_CONFIG_CHECKS=['cousinGrid','cousinTimeline','cousinTodoOn','cousinMiniCal','cousinMoon','cousinTab'];
+function collectPdfConfig(){const c={};for(const id of PDF_CONFIG_IDS){const el=$(id);c[id]=el?el.value:''}
+ for(const id of PDF_CONFIG_CHECKS){const el=$(id);c[id]=el?el.checked:false}return c}
+function setPdfBusy(busy){pdfWorkerBusy=busy;for(const id of['plannerDownload','cousinDownload']){const el=$(id);if(el)el.disabled=busy}
+ const wrap=$('pdfProgressWrap');if(wrap)wrap.style.display=busy?'block':'none'}
+function runPdfWorker(kind){if(pdfWorkerBusy)return;
+ try{if(!pdfWorker)pdfWorker=new Worker('/pdf.worker.js?v=1')}catch(err){
+  $('result').innerHTML='<span class="warn">失敗：Web Worker 無法啟動：'+escHtml(err.message)+'</span>';return}
+ setPdfBusy(true);
+ const bar=$('pdfProgress'),txt=$('pdfProgressText');
+ if(bar){bar.max=100;bar.value=0}if(txt)txt.textContent='準備中…（Web Worker 產生，畫面不會卡住）';
+ const _st=setupState();$('result').textContent=kind==='cousin'?'產生 '+sizeLabel(_st)+' 模板 PDF（'+_st.trimWidthMm+' × '+_st.trimHeightMm+' mm，Web Worker）…':'產生手帳單頁 PDF 中（Web Worker）…';
+ const onMsg=e=>{const m=e.data||{};
+  if(m.type==='progress'){const pct=m.total?Math.round(m.current/m.total*100):0;
+   if(bar){bar.max=m.total||100;bar.value=m.current||0}
+   if(txt)txt.textContent='產生中 '+m.current+' / '+m.total+' 頁（'+pct+'%）';return}
+  pdfWorker.removeEventListener('message',onMsg);setPdfBusy(false);
+  if(m.type==='error'){$('result').innerHTML='<span class="warn">失敗：'+escHtml(m.message||'PDF 產生錯誤')+'</span>';return}
+  if(m.type!=='done')return;
+  const bytes=new Uint8Array(m.pdfBytes),blob=new Blob([bytes],{type:'application/pdf'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=m.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  if(kind==='cousin'){const _s=setupState();$('result').textContent=sizeLabel(_s)+' 模板 PDF 完成：共 '+(m.pages||1)+' 頁（天數 '+($('plannerDays').value||1)+'，日期逐日遞增），成品 '+_s.trimWidthMm+' × '+_s.trimHeightMm+' mm，出血各 '+bleedState()+'mm，PDF 頁面 '+Math.round((_s.trimWidthMm+2*bleedState())*10)/10+' × '+Math.round((_s.trimHeightMm+2*bleedState())*10)/10+' mm，'+(bytes.length/1024).toFixed(1)+' KB。列印選 100% 實際尺寸。'}
+  else{const mt=m.meta;$('result').textContent=mt.editionLabel+'手帳單頁 PDF 完成（依序排列）：'+m.startStr+' 至 '+m.endStr+'，共 '+mt.days+' 天日頁'+(m.extraPages?'＋總覽 '+m.extraPages+' 頁':'')+'＝'+m.totalPages+' 頁，成品 '+mt.W+' × '+mt.H+' mm，出血各 '+(mt.bleed??1.5)+'mm，PDF 頁面 '+Math.round((mt.W+2*(mt.bleed??1.5))*10)/10+' × '+Math.round((mt.H+2*(mt.bleed??1.5))*10)/10+' mm，檔案 '+(bytes.length/1048576).toFixed(2)+' MB。'}};
+ const onErr=e=>{pdfWorker.removeEventListener('message',onMsg);setPdfBusy(false);
+  $('result').innerHTML='<span class="warn">失敗：Web Worker 錯誤：'+escHtml(e.message||'未知錯誤')+'</span>'};
+ pdfWorker.addEventListener('message',onMsg);pdfWorker.addEventListener('error',onErr,{once:true});
+ pdfWorker.postMessage({type:kind,config:collectPdfConfig()})}
+
+document.querySelectorAll('[data-orientation]').forEach(btn=>btn.onclick=()=>{selectedOrientation=btn.dataset.orientation;
+ const w=clampTrim($('setupW').value),h=clampTrim($('setupH').value);
+ const needSwap=(selectedOrientation==='landscape'&&w<h)||(selectedOrientation==='portrait'&&w>h);
+ if(needSwap){$('setupW').value=h;$('setupH').value=w;$('plannerW').value=h;$('plannerH').value=w;
+  const st=setupState();$('plannerSize').value=st.presetId==='custom'?'custom':h+'x'+w}
+ syncSetup()});
+document.querySelectorAll('[data-binding]').forEach(btn=>btn.onclick=()=>{$('bindingDir').value=btn.dataset.binding;
+ document.querySelectorAll('[data-binding]').forEach(b=>b.classList.toggle('active',b===btn));renderSetupCards();cousinPreviewSvg()});
+$('bindingGutter').addEventListener('input',()=>{renderSetupCards();cousinPreviewSvg()});
+$('bleedMm').addEventListener('input',()=>{renderSetupCards();cousinPreviewSvg()});
+['plannerEdition','plannerDays'].forEach(id=>$(id).addEventListener('change',()=>renderSetupCards()));
+// ===== 年版 365 天檢查表：一月一排 12 排，點選打勾檢查／填生日備註 =====
+let yearNotesState={};try{yearNotesState=parseYearNotes(localStorage.getItem('ipaper-year-notes-v1')||'{}')}catch(e){yearNotesState={}}
+let yearSelected=null;
+function syncYearNotes(){const el=$('yearNotesData');if(el)el.value=JSON.stringify(yearNotesState);
+ try{localStorage.setItem('ipaper-year-notes-v1',JSON.stringify(yearNotesState))}catch(e){}}
+function renderYearCheck(){const box=$('yearCheckBox'),grid=$('yearCheckGrid');if(!box||!grid)return;
+ const ed=$('plannerEdition').value||'day';
+ const y=+$('plannerYear').value||2027;
+ const startStr=$('plannerStart').value||(y+'-01-01');
+ const [sy,sm,sd]=startStr.split('-').map(Number);
+ let dates=[],title='',infoPrefix='';
+ if(ed==='month'){const dim=new Date(Date.UTC(sy,sm,0)).getUTCDate();
+  for(let d=1;d<=dim;d++)dates.push(new Date(Date.UTC(sy,sm-1,d)));
+  title=sy+' 年 '+sm+' 月檢查表（該月一排，共 '+dim+' 格）';infoPrefix=sy+' 年 '+sm+' 月共 '+dim+' 格'}
+ else if(ed==='week'){const mon=mondayOf(new Date(Date.UTC(sy,sm-1,sd||1)));
+  for(let i=0;i<7;i++)dates.push(new Date(mon.getTime()+i*86400000));
+  const sun=dates[6];
+  title='週版檢查表（'+yearNoteKey(mon)+' 週一至 '+yearNoteKey(sun)+' 週日，共 7 格）';
+  infoPrefix='該週共 7 格'}
+ else{const leap=((y%4===0&&y%100!==0)||y%400===0);
+  for(let m=0;m<12;m++){const dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+   for(let d=1;d<=dim;d++)dates.push(new Date(Date.UTC(y,m,d)))}
+  title='365 天檢查表（一月一排，共 12 排）';infoPrefix=y+' 年共 '+dates.length+' 格（12 排）'}
+ const keys=dates.map(yearNoteKey);
+ if(!yearSelected||!keys.includes(yearSelected))yearSelected=keys[0];
+ const ct=$('checkTitle');if(ct)ct.textContent=title;
+ grid.style.minWidth=ed==='week'?'0':'780px';
+ let checked=0,noted=0,html='';
+ const cell=dt=>{const key=yearNoteKey(dt),v=yearNotesState[key]||{};
+  if(v.checked)checked++;if(v.note)noted++;
+  const label=ed==='week'?(dt.getUTCMonth()+1)+'/'+dt.getUTCDate()+'<small>'+WD[dt.getUTCDay()]+'</small>':dt.getUTCDate();
+  return '<button type="button" class="yearDay'+(dt.getUTCDay()===0?' sun':'')+(v.checked?' checked':'')+(v.note?' hasNote':'')+(key===yearSelected?' selected':'')+'" data-date="'+key+'" title="'+key+(v.note?' '+escHtml(v.note):'')+'" aria-label="'+key+(v.note?' '+escHtml(v.note):'')+'">'+label+'</button>'};
+ if(ed==='year'){let idx=0;
+  for(let m=0;m<12;m++){const dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+   html+='<div class="yearRow"><div class="yearMonth">'+pad(m+1)+' '+MO[m]+'</div>';
+   for(let d=1;d<=31;d++){if(d>dim){html+='<div class="yearDayBlank"></div>';continue}html+=cell(dates[idx++])}
+   html+='</div>'}}
+ else if(ed==='month'){html+='<div class="monthRow"><div class="yearMonth">'+pad(sm)+' '+MO[sm-1]+'</div>';
+  for(const dt of dates)html+=cell(dt);
+  for(let d=dates.length;d<31;d++)html+='<div class="yearDayBlank"></div>';
+  html+='</div>'}
+ else if(ed==='week'){html+='<div class="weekRow"><div class="yearMonth">W'+pad(isoWeek(dates[0]))+'</div>';
+  for(const dt of dates)html+=cell(dt);
+  html+='</div>'}
+ grid.innerHTML=html;
+ grid.querySelectorAll('.yearDay').forEach(b=>b.onclick=()=>{yearSelected=b.dataset.date;renderYearCheck();
+  const inp=$('yearNoteInput');if(inp)inp.focus()});
+ const sel=yearNotesState[yearSelected]||{};
+ $('yearSelectedLabel').textContent=yearSelected+'（'+WD[new Date(yearSelected+'T00:00:00Z').getUTCDay()]+'）';
+ const inp=$('yearNoteInput');inp.value=sel.note||'';
+ $('yearCheckToggle').textContent=sel.checked?'取消打勾':'打勾檢查';
+ $('yearCheckInfo').textContent=infoPrefix+'｜已打勾檢查 '+checked+' / '+dates.length+'｜已填生日／備註 '+noted+' 天';
+ const list=keys.filter(k=>yearNotesState[k]&&yearNotesState[k].note);
+ $('yearNotesList').innerHTML=list.length?('<strong>已填備註：</strong>'+list.map(k=>escHtml(k)+' '+escHtml(yearNotesState[k].note)).join('；')):'尚未填生日／備註。點上面任一日期，在輸入框打字後按「儲存備註」。';
+ syncYearNotes();syncTemplateFromCheck()}
+function syncTemplateFromCheck(){if(!yearSelected)return;const cd=$('cousinDate');if(cd&&cd.value!==yearSelected)cd.value=yearSelected;
+ const note=(yearNotesState[yearSelected]||{}).note||'',info=$('cousinLinkInfo');
+ if(info)info.textContent='檢查表聯動：模板日期 '+yearSelected+(note?'｜生日／備註：'+note:'｜這天尚未填生日／備註')+'（點檢查表或改模板日期，兩邊同步）';
+ if(typeof cousinPreviewSvg==='function')cousinPreviewSvg()}
+$('cousinDate').addEventListener('change',()=>{const ds=$('cousinDate').value;if(!ds)return;
+ const ed=$('plannerEdition').value;
+ if(ed==='week'||ed==='month'||ed==='year'){yearSelected=ds;
+  if(ed==='week'){$('plannerStart').value=ds;$('plannerYear').value=ds.slice(0,4);setEdition('week')}
+  else if(ed==='month'){$('plannerStart').value=ds.slice(0,8)+'01';$('plannerYear').value=ds.slice(0,4);setEdition('month')}
+  else{$('plannerYear').value=ds.slice(0,4);setEdition('year')}
+  yearSelected=ds;renderYearCheck()}else cousinPreviewSvg()});
+$('yearNoteSave').onclick=()=>{if(!yearSelected)return;const note=$('yearNoteInput').value.trim().slice(0,30);
+ const v=yearNotesState[yearSelected]||{};if(note||v.checked)yearNotesState[yearSelected]={note,checked:!!v.checked};
+ else delete yearNotesState[yearSelected];renderYearCheck()};
+$('yearNoteInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('yearNoteSave').click()}});
+$('yearCheckToggle').onclick=()=>{if(!yearSelected)return;const v=yearNotesState[yearSelected]||{};
+ const note=($('yearNoteInput').value.trim()||v.note||'').slice(0,30);
+ if(note||!v.checked)yearNotesState[yearSelected]={note,checked:!v.checked};else delete yearNotesState[yearSelected];
+ renderYearCheck()};
+$('yearNoteClear').onclick=()=>{if(!yearSelected)return;delete yearNotesState[yearSelected];
+ $('yearNoteInput').value='';renderYearCheck()};
+syncYearNotes();
+renderSetupCards();cousinPreviewSvg();
+</script></body></html>
