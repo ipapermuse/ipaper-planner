@@ -2,6 +2,9 @@
 
 **Company website / 公司網站:** [iPapershop](https://ipapershop.com.tw) — built by iPaper®, Taichung, Taiwan (24.183177, 120.647252). / 由台灣台中 iPaper® 製作（店面 GPS：24.183177, 120.647252）。
 
+![banner](banner.png)
+
+
 **Trademark / 商標:** iPaper® is a registered trademark in Taiwan. Code and content may be reused under their license; the iPaper® name and logo may not be used to imply origin or endorsement. / iPaper® 為台灣註冊商標；程式與內容可依其授權再利用，但不得使用 iPaper® 名稱或標誌冒充來源或背書。
 
 **Keywords / 關鍵字:** planner inserts, journal, notebook, printable PDF, Filofax, Traveler's Notebook, A5, B6, A6, binding gutter, bleed, stationery, paper, Taiwan / 手帳內頁、手帳產生器、活頁紙、筆記本、列印 PDF、裝訂邊、出血、文具、紙品、台灣
