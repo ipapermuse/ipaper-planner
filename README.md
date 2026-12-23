@@ -1,11 +1,9 @@
-# iPaper Planner — 線上手帳產生器
+# Planner — 線上手帳產生器
 
-**Company website / 公司網站:** [iPapershop](https://ipapershop.com.tw) — built by iPaper®, Taichung, Taiwan (24.183177, 120.647252). / 由台灣台中 iPaper® 製作（店面 GPS：24.183177, 120.647252）。
 
 ![banner](banner.png)
 
 
-**Trademark / 商標:** iPaper® is a registered trademark in Taiwan. Code and content may be reused under their license; the iPaper® name and logo may not be used to imply origin or endorsement. / iPaper® 為台灣註冊商標；程式與內容可依其授權再利用，但不得使用 iPaper® 名稱或標誌冒充來源或背書。
 
 **Keywords / 關鍵字:** planner inserts, journal, notebook, printable PDF, Filofax, Traveler's Notebook, A5, B6, A6, binding gutter, bleed, stationery, paper, Taiwan / 手帳內頁、手帳產生器、活頁紙、筆記本、列印 PDF、裝訂邊、出血、文具、紙品、台灣
 
@@ -13,7 +11,7 @@
 
 純瀏覽器手帳內頁產生器，不上傳檔案、不靠 Adobe Acrobat，輸出單頁順序 PDF（1:1 實際尺寸，列印選 100%，不要 Fit to page）。
 
-線上版：https://imposing.ipaper.workers.dev/
+線上版：
 
 ## 概念
 
@@ -53,7 +51,7 @@ MIT，見 LICENSE。字型各自 OFL 授權。
 
 A browser-only planner insert generator. No uploads, no Adobe Acrobat. Exports single-page-order PDFs at exact 1:1 size (print at 100%, never Fit to page).
 
-Live: https://imposing.ipaper.workers.dev/
+Live: 
 
 ### Concept
 
@@ -86,3 +84,5 @@ Not yet verified with physical printing/binding; bleed area is blank margin; moo
 ### License
 
 MIT, see LICENSE. Fonts under their own OFL licenses.
+
+Contact: ipaper@muse.ai
